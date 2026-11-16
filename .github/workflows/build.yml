@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -55,6 +59,11 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk "out/SafeHome-${APP_VERSION#v}.apk"
           ls -la out
+
+      - name: Signatur prüfen
+        run: |
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $APKSIGNER verify --print-certs out/*.apk | grep -E "SHA-256|DN"
 
       - uses: actions/upload-artifact@v4
         with:
