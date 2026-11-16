@@ -27,12 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -141,7 +141,7 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = SH.accent, contentColor = Color.White),
                     ) {
-                        Icon(Icons.Rounded.AdminPanelSettings, null)
+                        Icon(Icons.Rounded.Tune, null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.admin_settings_open), fontWeight = FontWeight.Bold)
                     }
@@ -157,7 +157,7 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().clickable { g.repo.select(a.entityId) },
                         ) {
                             RadioButton(selected = state.selected?.entityId == a.entityId, onClick = { g.repo.select(a.entityId) })
-                            Icon(Icons.Rounded.Shield, null, tint = SH.muted, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Security, null, tint = SH.muted, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(a.name, color = SH.text)
                         }
@@ -256,7 +256,7 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
 
             // ------------------------------------------------------------ Abmelden
             OutlinedButton(onClick = { confirmLogout = true }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.Logout, null, tint = SH.alarm)
+                Icon(Icons.Rounded.PowerSettingsNew, null, tint = SH.alarm)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.logout), color = SH.alarm, fontWeight = FontWeight.Bold)
             }

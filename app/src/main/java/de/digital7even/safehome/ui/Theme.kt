@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,8 +58,8 @@ data class Tone(val color: Color, val label: Int, val sub: Int, val icon: ImageV
 
 fun toneOf(state: String): Tone = when (state) {
     "disarmed" -> Tone(SH.home, R.string.st_home, R.string.st_home_sub, Icons.Rounded.Home)
-    "armed_away" -> Tone(SH.away, R.string.st_away, R.string.st_away_sub, Icons.Rounded.Shield)
-    "armed_night" -> Tone(SH.night, R.string.st_night, R.string.st_night_sub, Icons.Rounded.Bedtime)
+    "armed_away" -> Tone(SH.away, R.string.st_away, R.string.st_away_sub, Icons.Rounded.Security)
+    "armed_night" -> Tone(SH.night, R.string.st_night, R.string.st_night_sub, Icons.Rounded.NightsStay)
     "arming" -> Tone(SH.arming, R.string.st_arming, R.string.st_arming_sub, Icons.Rounded.Timer)
     "pending" -> Tone(SH.pending, R.string.st_pending, R.string.st_pending_sub, Icons.Rounded.Timer)
     "triggered" -> Tone(SH.alarm, R.string.st_alarm, R.string.st_alarm_sub, Icons.Rounded.NotificationsActive)

@@ -33,18 +33,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.BatteryAlert
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.DoorFront
-import androidx.compose.material.icons.rounded.Garage
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -334,8 +333,8 @@ private fun AlarmContent(
             else -> null
         }
         ModeButton(Icons.Rounded.Home, stringResource(R.string.mode_home), SH.home, active == "disarm", Modifier.weight(1f)) { onMode("disarm") }
-        ModeButton(Icons.Rounded.Shield, stringResource(R.string.mode_away), SH.away, active == "away", Modifier.weight(1f), enabled = alarm.state != "triggered") { onMode("away") }
-        ModeButton(Icons.Rounded.Bedtime, stringResource(R.string.mode_night), SH.night, active == "night", Modifier.weight(1f), enabled = alarm.state != "triggered") { onMode("night") }
+        ModeButton(Icons.Rounded.Security, stringResource(R.string.mode_away), SH.away, active == "away", Modifier.weight(1f), enabled = alarm.state != "triggered") { onMode("away") }
+        ModeButton(Icons.Rounded.NightsStay, stringResource(R.string.mode_night), SH.night, active == "night", Modifier.weight(1f), enabled = alarm.state != "triggered") { onMode("night") }
     }
 
     // ---------------------------------------------------------------- Teilbereiche
@@ -361,7 +360,7 @@ private fun AlarmContent(
                     t.on -> stringResource(R.string.schedule_on)
                     else -> stringResource(R.string.schedule_off)
                 }
-                ToggleRow(Icons.Rounded.Bedtime, stringResource(R.string.night_time), sub, t.on, t.available && !alarm.weekActive) { onToggle(t) }
+                ToggleRow(Icons.Rounded.NightsStay, stringResource(R.string.night_time), sub, t.on, t.available && !alarm.weekActive) { onToggle(t) }
             }
             if (alarm.persons.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
@@ -389,9 +388,9 @@ private fun AlarmContent(
     if (alarm.openSensors.isNotEmpty() || alarm.batteryLow.isNotEmpty() || alarm.household.isNotEmpty() || alarm.bypassed.isNotEmpty()) {
         ShCard(title = stringResource(R.string.sensors)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                alarm.openSensors.forEach { Chip(Icons.Rounded.DoorFront, it, stringResource(R.string.open), SH.pending) }
-                alarm.bypassed.forEach { Chip(Icons.Rounded.DoorFront, it, stringResource(R.string.bypassed), SH.muted) }
-                alarm.household.forEach { Chip(Icons.Rounded.WaterDrop, it, null, Color(0xFF38BDF8)) }
+                alarm.openSensors.forEach { Chip(Icons.Rounded.Warning, it, stringResource(R.string.open), SH.pending) }
+                alarm.bypassed.forEach { Chip(Icons.Rounded.Warning, it, stringResource(R.string.bypassed), SH.muted) }
+                alarm.household.forEach { Chip(Icons.Rounded.Opacity, it, null, Color(0xFF38BDF8)) }
                 alarm.batteryLow.forEach { (n, lvl) -> Chip(Icons.Rounded.BatteryAlert, n, lvl?.let { "$it %" }, SH.pending) }
             }
         }
@@ -494,7 +493,7 @@ private fun ZoneRow(z: Zone, now: Long, onClick: () -> Unit) {
             .border(1.dp, tone.color.copy(alpha = 0.45f), shape)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Icon(Icons.Rounded.Garage, null, tint = tone.color, modifier = Modifier.size(22.dp))
+        Icon(Icons.Rounded.Lock, null, tint = tone.color, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(z.name, color = SH.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -514,7 +513,7 @@ private fun ZoneRow(z: Zone, now: Long, onClick: () -> Unit) {
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = if (armed) SH.surface2 else SH.away, contentColor = if (armed) SH.text else Color(0xFF071538)),
         ) {
-            Icon(if (armed) Icons.Rounded.Home else Icons.Rounded.Shield, null, modifier = Modifier.size(18.dp))
+            Icon(if (armed) Icons.Rounded.Home else Icons.Rounded.Security, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(if (armed) R.string.zone_disarm else R.string.zone_arm), fontWeight = FontWeight.Bold)
         }
