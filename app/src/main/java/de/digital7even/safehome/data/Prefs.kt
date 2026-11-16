@@ -105,6 +105,11 @@ class Prefs(context: Context) {
         get() = sp.getLong("last_location_sent", 0L)
         set(v) = sp.edit().putLong("last_location_sent", v).apply()
 
+    /** Device Tracker der eigenen Person in Home Assistant zuordnen – nur, wenn ausdrücklich gewählt. */
+    var trackerAssign: Boolean
+        get() = sp.getBoolean("tracker_assign", false)
+        set(v) = sp.edit().putBoolean("tracker_assign", v).apply()
+
     var trackerAssigned: Boolean
         get() = sp.getBoolean("tracker_assigned", false)
         set(v) = sp.edit().putBoolean("tracker_assigned", v).apply()

@@ -143,4 +143,6 @@
     <string name="widget_status_name">Safe Home – Status</string>
     <string name="widget_control_name">Safe Home – Bar</string>
     <string name="widget_overview_name">Safe Home – Overview</string>
+    <string name="opt_assign">Assign to my person</string>
+    <string name="opt_assign_text">The tracker is added to your person in Home Assistant. Without the tick it stays a device only – you can assign it yourself under Settings → People.</string>
 </resources>

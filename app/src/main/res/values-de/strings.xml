@@ -142,4 +142,6 @@
     <string name="widget_status_name">Safe Home – Status</string>
     <string name="widget_control_name">Safe Home – Leiste</string>
     <string name="widget_overview_name">Safe Home – Übersicht</string>
+    <string name="opt_assign">Meiner Person zuordnen</string>
+    <string name="opt_assign_text">Der Tracker wird deiner Person in Home Assistant hinzugefügt. Ohne Haken bleibt er nur ein Gerät – zuordnen kannst du ihn dann selbst unter Einstellungen → Personen.</string>
 </resources>

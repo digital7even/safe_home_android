@@ -161,7 +161,7 @@ class AlarmRepository(
 
     /** Für Admins: eigenen Device Tracker der eigenen Person zuordnen (damit „Anwesenheit“ ihn nutzt). */
     fun assignTrackerToPerson(deviceName: String) {
-        if (!prefs.isAdmin || prefs.trackerAssigned) return
+        if (!prefs.isAdmin || !prefs.trackerAssign || prefs.trackerAssigned) return
         scope.launch {
             try {
                 val tracker = states.values.firstOrNull { s ->

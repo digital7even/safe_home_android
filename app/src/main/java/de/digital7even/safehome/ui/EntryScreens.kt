@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -308,7 +310,10 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val g = ctx.graph
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf(g.prefs.deviceName) }
-    var tracker by remember { mutableStateOf(true) }
+    var tracker by remember { mutableStateOf(false) }
+    var assign by remember { mutableStateOf(false) }
+    val repoState by g.repo.state.collectAsState()
+    val admin = repoState.user?.isAdmin ?: g.prefs.isAdmin
     var push by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var askBackground by remember { mutableStateOf(false) }
@@ -318,6 +323,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
         scope.launch {
             g.prefs.deviceName = name
             g.prefs.trackerEnabled = tracker && LocationTracker.hasForeground(ctx)
+            g.prefs.trackerAssign = tracker && assign && admin
+            g.prefs.trackerAssigned = false
             g.prefs.pushEnabled = push
             g.prefs.onboarded = true
             try {
@@ -364,6 +371,11 @@ fun OnboardingScreen(onDone: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             OptionRow(Icons.Rounded.LocationOn, stringResource(R.string.opt_tracker), stringResource(R.string.opt_tracker_text), tracker) { tracker = it }
+            // Zuordnung zur eigenen Person nur auf ausdrücklichen Wunsch (geht nur als Admin)
+            if (tracker && admin) {
+                Spacer(Modifier.height(8.dp))
+                AssignRow(assign) { assign = it }
+            }
             Spacer(Modifier.height(12.dp))
             OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.opt_push), stringResource(R.string.opt_push_text), push) { push = it }
             Spacer(Modifier.height(18.dp))
@@ -384,6 +396,24 @@ fun OnboardingScreen(onDone: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { askBackground = false; finish() }) { Text(stringResource(R.string.later)) } },
         )
+    }
+}
+
+/** Kästchen: Device Tracker der eigenen Person zuordnen. */
+@Composable
+fun AssignRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 26.dp)
+            .clickable { onChange(!checked) },
+    ) {
+        androidx.compose.material3.Checkbox(checked = checked, onCheckedChange = onChange)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.opt_assign), color = SH.text, fontSize = 14.sp)
+            Text(stringResource(R.string.opt_assign_text), color = SH.muted, fontSize = 12.sp)
+        }
     }
 }
 

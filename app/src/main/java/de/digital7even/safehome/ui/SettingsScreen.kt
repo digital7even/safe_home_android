@@ -80,6 +80,7 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
     val scope = rememberCoroutineScope()
     val state by g.repo.state.collectAsState()
     var tracker by remember { mutableStateOf(g.prefs.trackerEnabled) }
+    var assign by remember { mutableStateOf(g.prefs.trackerAssign) }
     var push by remember { mutableStateOf(g.prefs.pushEnabled) }
     var name by remember { mutableStateOf(g.prefs.deviceName) }
     var saved by remember { mutableStateOf(false) }
@@ -203,6 +204,15 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                 if (tracker && permTick >= 0 && !LocationTracker.hasBackground(ctx)) {
                     Hint(stringResource(R.string.hint_background_location), stringResource(R.string.grant)) {
                         if (Build.VERSION.SDK_INT >= 29) bgLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+                if (tracker && isAdmin) {
+                    Spacer(Modifier.height(6.dp))
+                    AssignRow(assign) { on ->
+                        assign = on
+                        g.prefs.trackerAssign = on
+                        g.prefs.trackerAssigned = false
+                        if (on) g.repo.assignTrackerToPerson(g.prefs.deviceName)
                     }
                 }
                 if (tracker && !isAdmin) {
