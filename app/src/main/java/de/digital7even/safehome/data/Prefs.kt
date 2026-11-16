@@ -1,0 +1,124 @@
+package de.digital7even.safehome.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Build
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKeys
+import java.util.UUID
+
+/**
+ * Alle Einstellungen der App. Zugangsschlüssel liegen verschlüsselt (Android Keystore).
+ * Das Passwort wird nie gespeichert – nur der Schlüssel, den Home Assistant nach dem Login ausgibt.
+ */
+class Prefs(context: Context) {
+    private val sp: SharedPreferences = try {
+        val alias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
+        EncryptedSharedPreferences.create(
+            "safehome_secure",
+            alias,
+            context,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+        )
+    } catch (e: Exception) {
+        // Sehr seltene Keystore-Fehler einzelner Geräte: lieber ohne Verschlüsselung als gar nicht
+        context.getSharedPreferences("safehome_plain", Context.MODE_PRIVATE)
+    }
+
+    private fun str(key: String) = sp.getString(key, null)?.takeIf { it.isNotEmpty() }
+    private fun put(key: String, value: String?) = sp.edit().putString(key, value).apply()
+
+    var baseUrl: String?
+        get() = str("base_url")
+        set(v) = put("base_url", v)
+
+    var accessToken: String?
+        get() = str("access_token")
+        set(v) = put("access_token", v)
+
+    var accessExpires: Long
+        get() = sp.getLong("access_expires", 0L)
+        set(v) = sp.edit().putLong("access_expires", v).apply()
+
+    var refreshToken: String?
+        get() = str("refresh_token")
+        set(v) = put("refresh_token", v)
+
+    var userName: String?
+        get() = str("user_name")
+        set(v) = put("user_name", v)
+
+    var isAdmin: Boolean
+        get() = sp.getBoolean("is_admin", false)
+        set(v) = sp.edit().putBoolean("is_admin", v).apply()
+
+    var onboarded: Boolean
+        get() = sp.getBoolean("onboarded", false)
+        set(v) = sp.edit().putBoolean("onboarded", v).apply()
+
+    /** Gewählte Alarmanlage (bei mehreren Safe-Home-Instanzen). */
+    var entityId: String?
+        get() = str("entity_id")
+        set(v) = put("entity_id", v)
+
+    // ---------------------------------------------------------------- Gerät (mobile_app)
+    val deviceId: String
+        get() = str("device_id") ?: UUID.randomUUID().toString().also { put("device_id", it) }
+
+    var deviceName: String
+        get() = str("device_name") ?: "Safe Home ${Build.MODEL}".take(40)
+        set(v) = put("device_name", v.trim().take(40))
+
+    var webhookId: String?
+        get() = str("webhook_id")
+        set(v) = put("webhook_id", v)
+
+    var cloudhookUrl: String?
+        get() = str("cloudhook_url")
+        set(v) = put("cloudhook_url", v)
+
+    var remoteUiUrl: String?
+        get() = str("remote_ui_url")
+        set(v) = put("remote_ui_url", v)
+
+    /** Standort an Home Assistant senden (Device Tracker). */
+    var trackerEnabled: Boolean
+        get() = sp.getBoolean("tracker_enabled", false)
+        set(v) = sp.edit().putBoolean("tracker_enabled", v).apply()
+
+    /** Dauerverbindung für Alarm-Benachrichtigungen (Variante A) – komplett abschaltbar. */
+    var pushEnabled: Boolean
+        get() = sp.getBoolean("push_enabled", false)
+        set(v) = sp.edit().putBoolean("push_enabled", v).apply()
+
+    /** Home-Zone für die Geofence (aus zone.home). */
+    var homeZone: Triple<Double, Double, Float>?
+        get() {
+            val s = str("home_zone") ?: return null
+            val p = s.split(";")
+            return if (p.size == 3) Triple(p[0].toDouble(), p[1].toDouble(), p[2].toFloat()) else null
+        }
+        set(v) = put("home_zone", v?.let { "${it.first};${it.second};${it.third}" })
+
+    var lastLocationSent: Long
+        get() = sp.getLong("last_location_sent", 0L)
+        set(v) = sp.edit().putLong("last_location_sent", v).apply()
+
+    var trackerAssigned: Boolean
+        get() = sp.getBoolean("tracker_assigned", false)
+        set(v) = sp.edit().putBoolean("tracker_assigned", v).apply()
+
+    val isLoggedIn: Boolean get() = baseUrl != null && refreshToken != null
+
+    /** Abmelden: alles außer Server-Adresse und Gerätekennung vergessen. */
+    fun clearSession() {
+        val url = baseUrl
+        val dev = deviceId
+        val name = str("device_name")
+        sp.edit().clear().apply()
+        put("device_id", dev)
+        if (name != null) put("device_name", name)
+        baseUrl = url
+    }
+}
