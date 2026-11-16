@@ -10,9 +10,15 @@ Native Android-App für die Integration <a href="https://github.com/digital7even
 
 - **Anmelden mit deinem Home-Assistant-Konto** – Adresse der Instanz eingeben, Benutzername und Passwort, auch mit Zwei-Faktor-Code. Das Passwort wird nicht gespeichert, nur ein verschlüsselter Zugangsschlüssel.
 - **Alarmanlage bedienen** – Zuhause, Unterwegs, Nacht, Teilbereiche, Sirene stumm, Sofort scharf und Panikalarm (2 s halten). PIN-Abfrage wie auf den Dashboard-Karten.
-- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen, offene Sensoren, schwache Batterien, Haushalts-Meldungen, Protokoll. Bei Alarm wird die ganze App rot.
+- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern aus Home Assistant, offene Sensoren, schwache Batterien, Haushalts-Meldungen, Protokoll. Bei Alarm wird die ganze App rot.
 - **Device Tracker** – die App meldet sich bei Home Assistant als Gerät an und liefert den Standort (stromsparend, dazu eine Geofence um die Home-Zone für sofortiges Kommen und Gehen). Damit funktioniert „Anwesenheit“ in Safe Home. Admins wird der Tracker automatisch der eigenen Person zugeordnet.
 - **Alarm-Benachrichtigungen ohne Google-Dienste** – auf Wunsch hält die App eine Dauerverbindung zu Home Assistant: Alarme erscheinen sofort im Vollbild, auch auf dem Sperrbildschirm; Push-Nachrichten von Safe Home (`notify.mobile_app_<gerät>`) kommen über den lokalen Push-Kanal – inklusive Tasten *Sirene stumm* und *Entschärfen*. **Komplett abschaltbar.**
+- **Widgets für den Startbildschirm** im Design der Alarmanlage, in drei Größen:
+  - *Status* (2×2) – Zustand auf einen Blick, Countdown läuft live mit
+  - *Leiste* (4×1) – Zustand und Knöpfe Zuhause / Unterwegs / Nacht
+  - *Übersicht* (4×3) – Zustand, Moduswahl, Personen mit Profilbild und offene Sensoren
+
+  Verlangt die Alarmanlage einen PIN, öffnet der Knopf die App mit der PIN-Abfrage. Bei Alarm werden die Widgets rot. Aktuell sind sie sofort, solange die Dauerverbindung läuft – sonst beim Antippen von ⟳, nach jedem Knopfdruck und alle 30 Minuten.
 - **Admins** öffnen in der App die komplette **Safe-Home-Einstellungsseite** – automatisch angemeldet. Normale Benutzer sehen nur die Bedienung.
 - Deutsch und Englisch, ab Android 8.
 

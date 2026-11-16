@@ -69,5 +69,24 @@
         <receiver
             android:name=".location.LocationReceiver"
             android:exported="false" />
+        <receiver android:name=".widget.StatusWidget" android:exported="true" android:label="@string/widget_status_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_status" />
+        </receiver>
+        <receiver android:name=".widget.ControlWidget" android:exported="true" android:label="@string/widget_control_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_control" />
+        </receiver>
+        <receiver android:name=".widget.OverviewWidget" android:exported="true" android:label="@string/widget_overview_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_overview" />
+        </receiver>
+        <receiver android:name=".widget.WidgetActionReceiver" android:exported="false" />
     </application>
 </manifest>

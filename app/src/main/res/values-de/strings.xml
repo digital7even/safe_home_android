@@ -127,4 +127,19 @@
     <string name="service_text">Verbunden für Alarm-Benachrichtigungen</string>
     <string name="alarm_intrusion">Einbruch erkannt</string>
     <string name="alarm_title">🚨 ALARM – %1$s</string>
+    <string name="widget_status_desc">Status der Alarmanlage auf einen Blick</string>
+    <string name="widget_control_desc">Status und Moduswahl in einer Leiste</string>
+    <string name="widget_overview_desc">Status, Moduswahl, Personen mit Profilbild und offene Sensoren</string>
+    <string name="w_open_sensors">%d offen</string>
+    <string name="w_all_closed">Alles zu</string>
+    <string name="w_updated">Stand %s</string>
+    <string name="w_login">Bitte in der App anmelden</string>
+    <string name="w_wait">Wird geladen …</string>
+    <string name="w_in">noch</string>
+    <string name="w_failed">Befehl fehlgeschlagen</string>
+    <string name="w_sent">Befehl gesendet</string>
+    <string name="w_persons_home">%1$d von %2$d zuhause</string>
+    <string name="widget_status_name">Safe Home – Status</string>
+    <string name="widget_control_name">Safe Home – Leiste</string>
+    <string name="widget_overview_name">Safe Home – Übersicht</string>
 </resources>

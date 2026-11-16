@@ -72,6 +72,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -142,6 +143,24 @@ fun HomeScreen(onSettings: () -> Unit) {
         }
     }
 
+    /** Modus wechseln – mit PIN, falls die Alarmanlage einen verlangt. */
+    fun requestMode(a: Alarm, mode: String) {
+        val needed = if (mode == "disarm") a.codeRequired else a.codeRequired && a.codeArmRequired
+        withPin(needed, a.codeNumeric, ctx.getString(R.string.pin_for, ctx.getString(modeLabel(mode)))) { code ->
+            g.repo.setMode(a.entityId, mode, code)
+        }
+    }
+
+    // Vom Widget angeforderter Modus (z. B. „Zuhause“ mit PIN)
+    val widgetMode by de.digital7even.safehome.widget.WidgetLaunch.mode.collectAsState()
+    LaunchedEffect(widgetMode, alarm?.entityId) {
+        val m = widgetMode
+        if (m != null && alarm != null) {
+            de.digital7even.safehome.widget.WidgetLaunch.mode.value = null
+            requestMode(alarm, m)
+        }
+    }
+
     ShBackground(alarm = alarm?.isAlarm == true) {
         Column(
             Modifier
@@ -186,12 +205,7 @@ fun HomeScreen(onSettings: () -> Unit) {
                 else -> AlarmContent(
                     alarm = alarm,
                     now = now,
-                    onMode = { mode ->
-                        val needed = if (mode == "disarm") alarm.codeRequired else alarm.codeRequired && alarm.codeArmRequired
-                        withPin(needed, alarm.codeNumeric, ctx.getString(R.string.pin_for, ctx.getString(modeLabel(mode)))) { code ->
-                            g.repo.setMode(alarm.entityId, mode, code)
-                        }
-                    },
+                    onMode = { mode -> requestMode(alarm, mode) },
                     onZone = { z ->
                         val target = if (z.state == "disarmed") "away" else "disarm"
                         val needed = if (target == "disarm") z.codeRequired else z.codeArmRequired
@@ -367,14 +381,7 @@ private fun AlarmContent(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     alarm.persons.forEach { p ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(if (p.home) SH.home.copy(alpha = 0.18f) else SH.surface2)
-                                    .border(2.dp, if (p.home) SH.home else SH.line, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(p.name.take(1).uppercase(), color = SH.text, fontWeight = FontWeight.Bold) }
+                            Avatar(p, 48.dp)
                             Text(p.name, color = SH.text, fontSize = 12.sp)
                             Text(if (p.home) stringResource(R.string.at_home) else if (p.where == "not_home") stringResource(R.string.away_short) else p.where, color = SH.muted, fontSize = 11.sp)
                         }
@@ -442,6 +449,39 @@ private fun AlarmContent(
             Icon(Icons.Rounded.Lock, null, tint = SH.muted, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.footer_tracker, ctx.graph.prefs.deviceName), color = SH.muted, fontSize = 12.sp)
+        }
+    }
+}
+
+/** Profilbild der Person (aus Home Assistant) – farbiger Rand, wenn zuhause; grau, wenn unterwegs. */
+@Composable
+fun Avatar(p: de.digital7even.safehome.data.Person, size: androidx.compose.ui.unit.Dp) {
+    val ctx = LocalContext.current
+    val bmp by androidx.compose.runtime.produceState(ImageCache.cached(p.picture), p.picture) {
+        value = ImageCache.load(ctx, p.picture)
+    }
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(if (p.home) SH.home.copy(alpha = 0.18f) else SH.surface2)
+            .border(2.dp, if (p.home) SH.home else SH.line, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        val b = bmp
+        if (b != null) {
+            Image(
+                bitmap = b.asImageBitmap(),
+                contentDescription = p.name,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                colorFilter = if (p.home) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+                    androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) },
+                ),
+                alpha = if (p.home) 1f else 0.65f,
+                modifier = Modifier.fillMaxSize().padding(2.dp).clip(CircleShape),
+            )
+        } else {
+            Text(p.name.take(1).uppercase(), color = SH.text, fontWeight = FontWeight.Bold)
         }
     }
 }

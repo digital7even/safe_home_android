@@ -27,7 +27,11 @@ class Graph(val context: Context) {
 
     init {
         // Alarm erkannt, während die Dauerverbindung läuft -> Vollbild-Alarm (auch ohne Push von Safe Home)
-        repo.onAlarmChanged = { now, before -> AlarmNotifier.onAlarmChanged(context, now, before) }
+        repo.onAlarmChanged = { now, before ->
+            AlarmNotifier.onAlarmChanged(context, now, before)
+            // Widgets auf dem Startbildschirm live mitführen
+            de.digital7even.safehome.widget.SafeHomeWidgets.onAlarm(context, now)
+        }
     }
 
     /** Beim Start der App und nach dem Neustart des Geräts: Hintergrundfunktionen wieder aufnehmen. */
@@ -51,6 +55,7 @@ class Graph(val context: Context) {
         socket.release()
         auth.revoke()
         prefs.clearSession()
+        de.digital7even.safehome.widget.SafeHomeWidgets.clear(context)
         socket.reconnectNow()
     }
 }

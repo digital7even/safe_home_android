@@ -59,6 +59,11 @@ class MainActivity : ComponentActivity() {
             }
         }
         // Benachrichtigungs-Taste mit Entsperren (z. B. „Entschärfen“)
+        // Widget-Knopf, der einen PIN braucht: Startseite fragt danach
+        intent.getStringExtra(de.digital7even.safehome.widget.WidgetLaunch.EXTRA_MODE)?.let {
+            intent.removeExtra(de.digital7even.safehome.widget.WidgetLaunch.EXTRA_MODE)
+            de.digital7even.safehome.widget.WidgetLaunch.mode.value = it
+        }
         val action = intent.getStringExtra(NotificationActionReceiver.EXTRA_ACTION) ?: return
         val extra = buildMap {
             intent.getStringExtra(NotificationActionReceiver.EXTRA_TAG)?.let { put("tag", it) }

@@ -19,7 +19,7 @@ data class Zone(
     val codeNumeric: Boolean,
 )
 
-data class Person(val entityId: String, val name: String, val home: Boolean, val where: String)
+data class Person(val entityId: String, val name: String, val home: Boolean, val where: String, val picture: String?)
 
 data class LogEvent(val time: Long, val type: String, val message: String)
 
@@ -108,7 +108,8 @@ object AlarmParser {
             val s = states[eid]
             val st = s?.optString("state") ?: "unknown"
             val zoneName = states["zone.$st"]?.optJSONObject("attributes")?.optString("friendly_name")
-            Person(eid, name(eid).substringBefore(" "), st == "home", zoneName ?: st)
+            val pic = s?.optJSONObject("attributes")?.optString("entity_picture")?.takeIf { it.isNotEmpty() && it != "null" }
+            Person(eid, name(eid).substringBefore(" "), st == "home", zoneName ?: st, pic)
         }
         val battery = buildList {
             a.optJSONArray("battery_low")?.let { arr ->
