@@ -35,6 +35,7 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
+            echo "Signaturschlüssel gefunden ($(stat -c%s "$RUNNER_TEMP/release.jks") Bytes)"
           else
             echo "::warning::Kein Signaturschlüssel hinterlegt – die APK wird mit einem Test-Schlüssel signiert."
           fi
@@ -50,6 +51,7 @@ jobs:
 
       - name: Rename APK
         run: |
+          echo "APP_VERSION_PLAIN=${APP_VERSION#v}" >> $GITHUB_ENV
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk "out/SafeHome-${APP_VERSION#v}.apk"
           ls -la out
@@ -59,9 +61,18 @@ jobs:
           name: SafeHome-${{ env.APP_VERSION }}
           path: out/*.apk
 
+      # Release für die Version aus VERSION – das Tag legt GitHub selbst an. Neue Builds derselben Version ersetzen die APK.
       - name: GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.APP_VERSION_PLAIN }}
+          name: Safe Home ${{ env.APP_VERSION_PLAIN }}
+          target_commitish: ${{ github.sha }}
           files: out/*.apk
-          generate_release_notes: true
+          make_latest: true
+          overwrite_files: true
+          body: |
+            **Safe Home für Android ${{ env.APP_VERSION_PLAIN }}** (Build ${{ github.run_number }})
+
+            Installation: `SafeHome-${{ env.APP_VERSION_PLAIN }}.apk` auf dem Handy öffnen und die Installation erlauben. Updates lassen sich direkt über die installierte App spielen.
