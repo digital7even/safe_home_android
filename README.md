@@ -1,50 +1,127 @@
-<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="Safe Home"></p>
+<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="110" alt="Safe Home"></p>
 
 <h1 align="center">Safe Home für Android</h1>
-<p align="center"><b>Die Schaltzentrale für deine Safe-Home-Alarmanlage</b><br>
-Native Android-App für die Integration <a href="https://github.com/digital7even/safe_home">Safe Home</a> in Home Assistant.</p>
+<p align="center"><b>Deine Alarmanlage in der Hosentasche – und auf dem Startbildschirm.</b><br>
+Die native App zur Home-Assistant-Integration <a href="https://github.com/digital7even/safe_home">Safe Home</a>.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 8+">
+  <img src="https://img.shields.io/badge/Home%20Assistant-Safe%20Home-3B7BFF?style=for-the-badge&logo=homeassistant&logoColor=white" alt="Home Assistant">
+  <img src="https://img.shields.io/badge/Sprache-Deutsch%20%7C%20English-A78BFA?style=for-the-badge" alt="Deutsch | English">
+</p>
 
 ---
 
-## Was die App kann
+## Auf einen Blick
 
-- **Anmelden mit deinem Home-Assistant-Konto** – Adresse der Instanz eingeben, Benutzername und Passwort, auch mit Zwei-Faktor-Code. Das Passwort wird nicht gespeichert, nur ein verschlüsselter Zugangsschlüssel.
-- **Alarmanlage bedienen** – Zuhause, Unterwegs, Nacht, Teilbereiche, Sirene stumm, Sofort scharf und Panikalarm (2 s halten). PIN-Abfrage wie auf den Dashboard-Karten.
-- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern aus Home Assistant, offene Sensoren, schwache Batterien, Haushalts-Meldungen, Protokoll. Bei Alarm wird die ganze App rot.
-- **Device Tracker** – die App meldet sich bei Home Assistant als Gerät an und liefert den Standort (stromsparend, dazu eine Geofence um die Home-Zone für sofortiges Kommen und Gehen). Damit funktioniert „Anwesenheit“ in Safe Home. Ob der Standort gesendet wird, entscheidest du bei der Einrichtung. Der eigenen Person zugeordnet wird der Tracker nur, wenn du das Kästchen *Meiner Person zuordnen* anhakst (nur als Admin, jederzeit in den App-Einstellungen änderbar).
-- **Alarm-Benachrichtigungen ohne Google-Dienste** – auf Wunsch hält die App eine Dauerverbindung zu Home Assistant: Alarme erscheinen sofort im Vollbild, auch auf dem Sperrbildschirm; Push-Nachrichten von Safe Home (`notify.mobile_app_<gerät>`) kommen über den lokalen Push-Kanal – inklusive Tasten *Sirene stumm* und *Entschärfen*. **Komplett abschaltbar.**
-- **Widgets für den Startbildschirm** – aufgebaut wie die Dashboard-Karten, mit denselben Funktionen, alles direkt im Widget bedienbar:
-  - *Kompakt* (4×2) – Statusbox, Titel, Zustand mit Countdown und Fortschrittsbalken, *Sirene stumm* bei Alarm, *Sofort scharf* während der Ausgangsverzögerung, Teilbereiche als Punkte (antippen klappt die Liste mit *Scharf* / *Entschärfen* auf), rotes Banner mit *Entschärfen* bei Alarm in einem Teilbereich, Moduswahl Zuhause / Unterwegs / Nacht
-  - *Quadrat* in drei Größen: **1×1** (Zustand als Symbol – antippen zeigt „Unterwegs?“ bzw. „Zuhause?“, erneut antippen schaltet), **2×2** (Zustand, Mitte, Moduswahl als Symbole) und **3×3** (wie die Karte: Zustand, in der Mitte wählbar Status, Personen mit Profilbild und runde SOS-Taste, Moduswahl mit Beschriftung)
-  - *Leiste* (einzeilig, **1×1 bis 1×5**, kompakt: nur der gewählte Modus mit Namen, sonst Symbole) – vorn das Safe-Home-Logo, dann die Personen mit Profilbild (grüner Ring = zuhause, grau = unterwegs), dann die Knöpfe: 1×1 Zustand als Symbol, 1×2 Zustand mit Namen über die ganze Breite – beide als Schnellwahl (antippen, nochmal antippen), ab 1×3 die Modusknöpfe – der gewählte Modus mit Farbverlauf, Symbol und Namen füllt die freie Breite, die anderen nur als Symbol, ab 1×4 zusätzlich *Sirene stumm*, *Sofort scharf* und Teilbereiche. Während einer Verzögerung läuft der Countdown als Zahl mit.
+- 🛡️ **Alarmanlage bedienen** – Zuhause, Unterwegs, Nacht, Teilbereiche, Sirene stumm, Sofort scharf und Panikalarm
+- 📱 **Widgets** für den Startbildschirm – aufgebaut wie die Dashboard-Karten, alles direkt im Widget bedienbar
+- 🚨 **Alarm im Vollbild** – sofort, auch auf dem Sperrbildschirm, ohne Google-Dienste
+- 📍 **Anwesenheit** – die App ist Device Tracker für Home Assistant
+- 🔒 **Keine Cloud, kein Tracking** – die App spricht nur mit deinem eigenen Home Assistant
 
-  Braucht ein Knopf einen PIN, erscheint der **Ziffernblock im Widget** (beim 1×1-Widget, in der Leiste und bei Text-Codes ein kleines Fenster über dem Startbildschirm – die App öffnet sich nicht). Die SOS-Taste löst nach **zweimaligem Tippen** innerhalb von 4 Sekunden aus. Kopf antippen lädt den Zustand neu. Titel und – beim Quadrat – die Bereiche in der Mitte legst du beim Hinzufügen fest (später per langem Druck → Einstellungen). Bei Alarm wird das ganze Widget rot. Aktuell sind die Widgets sofort, solange die Dauerverbindung läuft – sonst nach jedem Knopfdruck, nach Ablauf eines Countdowns und alle 30 Minuten.
-- **Admins** öffnen in der App die komplette **Safe-Home-Einstellungsseite** – automatisch angemeldet. Normale Benutzer sehen nur die Bedienung.
-- Deutsch und Englisch, ab Android 8.
+## Funktionen
 
-## Installation
+### Bedienung
 
-1. Unter **Releases** (oder *Actions → letzter Lauf → Artifacts*) die Datei `SafeHome-<version>.apk` laden.
-2. Auf dem Handy öffnen und die Installation aus dieser Quelle erlauben.
-3. App starten, Adresse von Home Assistant eingeben, anmelden.
+- **Anmelden mit deinem Home-Assistant-Konto** – Adresse eingeben, Benutzername und Passwort, auch mit Zwei-Faktor-Code.
+- **Alle Modi und Teilbereiche** – Zuhause, Unterwegs, Nacht, Teilbereiche wie Garage oder Gartenhaus, *Sirene stumm*, *Sofort scharf* während der Ausgangsverzögerung und Panikalarm (2 Sekunden halten).
+- **PIN-Abfrage** wie auf den Dashboard-Karten – mit Ziffernblock oder Text-Code, inklusive Sperre nach zu vielen Fehlversuchen.
+- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Protokoll. Bei Alarm wird die ganze App rot.
+- **Automatik** – Anwesenheits- und Nacht-Automatik direkt in der App ein- und ausschalten.
+- **Einstellungen für Admins** – Administratoren öffnen die komplette Safe-Home-Einstellungsseite direkt in der App, automatisch angemeldet. Alle anderen sehen nur die Bedienung.
 
-Updates lassen sich direkt über die installierte App spielen – alle Versionen sind mit demselben Schlüssel signiert.
+### Widgets
+
+Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – die App muss dafür nicht geöffnet werden.
+
+| Widget | Größe | Inhalt |
+|---|---|---|
+| **Kompakt** | 4×2 | Status mit Countdown und Fortschrittsbalken, *Sirene stumm*, *Sofort scharf*, Teilbereiche zum Aufklappen, Banner bei Alarm in einem Teilbereich, Moduswahl |
+| **Quadrat** | 1×1, 2×2, 3×3 | Zustand oben, in der Mitte wählbar Status, Personen mit Profilbild und SOS-Taste, unten die Moduswahl. Als 1×1 ein Symbol mit Schnellwahl |
+| **Leiste** | 1×1 bis 1×5 | Einzeilig und kompakt: Safe-Home-Logo, Personen mit Profilbild und Status, der gewählte Modus mit Namen, die anderen als Symbol – je breiter, desto mehr |
+
+- **PIN direkt im Widget** – braucht ein Knopf einen PIN, erscheint ein Ziffernblock im Widget. Wo dafür kein Platz ist, öffnet sich ein kleines Fenster über dem Startbildschirm.
+- **Schutz vor Versehen** – die SOS-Taste löst erst nach zweimaligem Tippen aus, die Schnellwahl im 1×1-Widget fragt einmal nach („Unterwegs?“).
+- **Einrichtung** – Titel und Inhalt legst du beim Hinzufügen fest, später per langem Druck → Einstellungen.
+- **Immer aktuell** – solange die Alarm-Benachrichtigungen eingeschaltet sind, sofort. Sonst nach jedem Knopfdruck, nach Ablauf eines Countdowns und alle 30 Minuten.
+
+### Alarm-Benachrichtigungen
+
+Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
+
+- **Alarm im Vollbild**, auch auf dem Sperrbildschirm, mit Alarmton – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
+- **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
+- **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
+
+### Anwesenheit
+
+- Die App meldet sich bei Home Assistant als Gerät an und liefert den Standort – stromsparend, dazu eine Geofence um die Home-Zone für sofortiges Kommen und Gehen. Damit funktioniert die **Anwesenheits-Automatik** von Safe Home.
+- **Freiwillig:** Ob der Standort gesendet wird, entscheidest du bei der Einrichtung – und jederzeit in den Einstellungen der App.
+- Der eigenen Person in Home Assistant wird der Tracker nur zugeordnet, wenn du **Meiner Person zuordnen** anhakst.
 
 ## Voraussetzungen
 
-- Home Assistant mit der Integration **Safe Home** (ab 1.22.0 empfohlen).
-- Anmeldung mit Benutzername und Passwort muss in Home Assistant aktiv sein (Standard).
-- Für Push-Nachrichten von Safe Home: in den Safe-Home-Einstellungen unter *Benachrichtigungen* das neue Gerät anhaken. Einen Alarm zeigt die App bei eingeschalteter Dauerverbindung auch ohne das sofort an.
+- **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.23.0
+- ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
+- ein Android-Handy ab **Android 8**
 
-## Bauen
+## Installation
 
-Jeder Push auf `main` baut über GitHub Actions eine signierte APK, ein Tag `v*` erstellt zusätzlich ein Release. Lokal: `./gradlew assembleRelease` (Android SDK nötig).
+1. Unter [**Releases**](../../releases/latest) die Datei `SafeHome-<version>.apk` herunterladen.
+2. Die Datei auf dem Handy öffnen. Beim ersten Mal fragt Android, ob Apps aus dieser Quelle installiert werden dürfen – erlauben.
+3. Safe Home starten.
 
-| Secret | Inhalt |
+**Updates** installierst du genauso – einfach die neue Version über die alte spielen. Anmeldung und Einstellungen bleiben erhalten.
+
+## Einrichtung
+
+1. **Adresse eingeben** – die Adresse deines Home Assistant, z. B. `https://mein-zuhause.duckdns.org` oder `http://192.168.1.10:8123`.
+2. **Anmelden** – Benutzername und Passwort deines Home-Assistant-Kontos, bei Bedarf der Zwei-Faktor-Code.
+3. **Gerät einrichten** – Name des Geräts festlegen und wählen, ob **Standort senden** und **Alarm-Benachrichtigungen** aktiv sein sollen. Die App fragt danach die nötigen Berechtigungen ab.
+4. **Push-Nachrichten von Safe Home** – in Safe Home unter *Benachrichtigungen* das neue Gerät anhaken. (Den Alarm im Vollbild zeigt die App bei eingeschalteten Alarm-Benachrichtigungen auch ohne diesen Schritt.)
+5. **Widgets** – auf dem Startbildschirm lange drücken → *Widgets* → *Safe Home*.
+
+Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den Einstellungen der App.
+
+## Datenschutz und Sicherheit
+
+- **Nur dein Home Assistant.** Die App verbindet sich ausschließlich mit der Adresse, die du eingibst. Es gibt keine Cloud, keine Werbung, keine Analyse und keine Weitergabe an Dritte.
+- **Kein gespeichertes Passwort.** Nach der Anmeldung bewahrt die App nur einen Zugangsschlüssel auf – verschlüsselt auf dem Gerät. Beim Abmelden wird er in Home Assistant widerrufen und vom Gerät gelöscht.
+- **Standort nur auf Wunsch** und nur an deinen Home Assistant.
+- **Gleiche Rechte wie im Browser.** Die App kann nur, was dein Home-Assistant-Konto darf. PIN, Sperre und alle Regeln von Safe Home gelten auch in der App und in den Widgets.
+
+### Berechtigungen
+
+| Berechtigung | Wofür |
 |---|---|
-| `SIGNING_KEYSTORE_B64` | Keystore (Base64) |
-| `SIGNING_STORE_PASSWORD` / `SIGNING_KEY_PASSWORD` | Passwörter |
-| `SIGNING_KEY_ALIAS` | Alias des Schlüssels |
+| Internet | Verbindung zu deinem Home Assistant |
+| Benachrichtigungen | Alarme und Push-Nachrichten |
+| Vollbild-Benachrichtigung | Alarm über dem Sperrbildschirm |
+| Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort senden* an ist |
+| Dienst im Vordergrund | Verbindung für Alarm-Benachrichtigungen – nur, wenn eingeschaltet |
+| Start nach dem Hochfahren | Alarm-Benachrichtigungen und Anwesenheit nach einem Neustart fortsetzen |
+
+## Häufige Fragen
+
+**Die Alarm-Benachrichtigungen kommen verspätet oder gar nicht.**
+Manche Hersteller beenden Apps im Hintergrund sehr streng. Nimm Safe Home in den Einstellungen der App von der Akku-Optimierung aus – die App weist dich darauf hin.
+
+**Die Anwesenheit erkennt mein Kommen und Gehen nicht.**
+Für die Anwesenheit braucht die App den Standort *immer* (nicht nur während der Nutzung). Prüfe außerdem, ob der Tracker deiner Person in Home Assistant zugeordnet ist.
+
+**Ich sehe die Einstellungen von Safe Home nicht.**
+Die Einstellungsseite steht nur Administratoren von Home Assistant zur Verfügung.
+
+**Ein Widget zeigt „Nicht verfügbar“.**
+Die App ist abgemeldet oder Home Assistant war nicht erreichbar. Tippe auf den Kopf des Widgets, um neu zu laden, oder öffne die App und melde dich an.
+
+## Feedback
+
+Fehler gefunden oder eine Idee? Erstelle ein [Issue](../../issues) – am besten mit der Version der App und von Safe Home.
+
+Was sich in jeder Version geändert hat, steht in den [Versionshinweisen](CHANGELOG.md).
 
 ---
 

@@ -1,0 +1,68 @@
+# Versionshinweise
+
+Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat eigene Versionshinweise.
+
+## 0.8.0 – Leiste: gewählter Modus mit Namen
+
+### Verbessert
+- **Widget „Leiste“:** Der gewählte Modus (Zuhause, Unterwegs oder Nacht) erscheint jetzt als großer Knopf mit Farbverlauf, Symbol und Namen und füllt die freie Breite. Die beiden anderen Modi bleiben kompakte Symbolknöpfe.
+- Während der Ausgangsverzögerung gilt der Zielmodus als gewählt, bei Eingangsverzögerung und Alarm der Modus, der scharf war.
+- In der Breite 1×2 zeigt die Leiste den Zustand mit Symbol und Namen über die ganze Breite.
+- Aufgeklappte Teilbereiche teilen sich die Breite und zeigen ihren Namen neben dem farbigen Punkt.
+
+## 0.7.0 – Leiste kompakt mit Profilbildern
+
+### Verbessert
+- **Widget „Leiste“** neu gestaltet: vorn das Safe-Home-Logo, dann die Personen mit Profilbild (grüner Ring = zuhause, grau = unterwegs), dann die Knöpfe – ohne Titel und ohne Namen der Alarmanlage.
+- Je breiter die Leiste, desto mehr Profilbilder (bis zu 6). Sie verdrängen nie die Knöpfe.
+- Während einer Verzögerung läuft der Countdown als Zahl mit.
+
+## 0.6.0 – Neues Widget „Leiste“
+
+### Neu
+- **Einzeiliges Widget „Leiste“** von 1×1 bis 1×5 – je breiter, desto mehr: Zustand, Schnellwahl, Moduswahl, *Sirene stumm*, *Sofort scharf* und Teilbereiche.
+
+## 0.5.0 – Alles direkt im Widget bedienbar
+
+### Neu
+- **Quadrat-Widget auch als 1×1 und 2×2.** Die Ansicht passt sich beim Vergrößern und Verkleinern automatisch an.
+- **PIN-Eingabe im Widget:** Braucht ein Knopf einen PIN, erscheint ein Ziffernblock direkt im Widget. Beim 1×1-Widget, in der Leiste und bei Text-Codes öffnet sich ein kleines Fenster über dem Startbildschirm – nicht die App.
+- **SOS im Widget:** zweimal tippen innerhalb von 4 Sekunden löst den Panikalarm aus.
+- **Teilbereiche im Kompakt-Widget:** Antippen der Punkte klappt die Liste mit *Scharf* und *Entschärfen* auf.
+- **1×1 Schnellwahl:** Antippen zeigt den nächsten Schritt („Unterwegs?“ bzw. „Zuhause?“), erneutes Antippen schaltet.
+
+### Verbessert
+- Kein Knopf öffnet mehr die App. Antippen des Kopfbereichs lädt den Zustand neu.
+
+## 0.4.0 – Widgets wie die Dashboard-Karten
+
+### Neu
+- **Widget „Kompakt“** (4×2) und **Widget „Quadrat“** (3×3) – aufgebaut wie die Dashboard-Karten Kompakt und Quadrat, mit denselben Funktionen: Statusbox, Countdown mit Fortschrittsbalken, *Sirene stumm*, *Sofort scharf*, Teilbereiche, Banner bei Alarm in einem Teilbereich, Personen mit Profilbild und SOS-Taste.
+- **Einrichtung beim Hinzufügen:** eigener Titel und – beim Quadrat – Auswahl, was in der Mitte steht. Später änderbar per langem Druck → Einstellungen.
+- Bei Alarm wird das ganze Widget rot.
+
+### Geändert
+- Die Widgets *Status*, *Leiste* und *Übersicht* aus Version 0.2.0 wurden durch die neuen ersetzt.
+
+## 0.3.0 – Device Tracker nur auf Wunsch zuordnen
+
+### Geändert
+- **Standort senden** ist bei der Einrichtung standardmäßig aus.
+- Der Device Tracker wird der eigenen Person in Home Assistant **nur noch zugeordnet, wenn du *Meiner Person zuordnen* anhakst** – bei der Einrichtung oder später in den App-Einstellungen (nur für Admins).
+
+## 0.2.0 – Widgets und Profilbilder
+
+### Neu
+- **Profilbilder der Personen** aus Home Assistant in der App – grüner Rand, wenn zuhause, grau, wenn unterwegs.
+- **Erste Widgets** für den Startbildschirm in drei Größen.
+
+## 0.1.0 – Erste Version
+
+### Neu
+- **Anmeldung mit dem Home-Assistant-Konto**, auch mit Zwei-Faktor-Code.
+- **Alarmanlage bedienen:** Zuhause, Unterwegs, Nacht, Teilbereiche, Sirene stumm, Sofort scharf, Panikalarm – mit PIN-Abfrage wie auf den Dashboard-Karten.
+- **Live-Zustand** mit Countdown, Personen, offenen Sensoren, Batterien, Haushalts-Meldungen und Protokoll.
+- **Device Tracker** mit stromsparender Ortung und Geofence um die Home-Zone.
+- **Alarm-Benachrichtigungen ohne Google-Dienste** über eine Dauerverbindung zu Home Assistant – komplett abschaltbar.
+- **Einstellungsseite von Safe Home** in der App für Admins.
+- Deutsch und Englisch, ab Android 8.

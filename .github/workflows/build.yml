@@ -70,18 +70,38 @@ jobs:
           name: SafeHome-${{ env.APP_VERSION }}
           path: out/*.apk
 
+      # Versionshinweise für dieses Release aus CHANGELOG.md (Abschnitt der aktuellen Version)
+      - name: Release notes
+        run: |
+          python3 - <<'PY'
+          import os, re
+          ver = os.environ["APP_VERSION_PLAIN"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## " + re.escape(ver) + r"\b.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
+          title = re.search(r"^## " + re.escape(ver) + r"\b\s*[–-]?\s*(.*)$", text, re.M)
+          body = m.group(1).strip() if m else "Fehlerbehebungen und Verbesserungen."
+          name = f"Safe Home {ver}" + (f" – {title.group(1).strip()}" if title and title.group(1).strip() else "")
+          body = body.replace("### ", "#### ")
+          body += (
+              "\n\n---\n\n"
+              f"**Installation:** `SafeHome-{ver}.apk` herunterladen, auf dem Handy öffnen und die Installation erlauben. "
+              "Ein Update lässt sich direkt über die installierte Version spielen – deine Anmeldung und Einstellungen bleiben erhalten.\n\n"
+              f"Alle Änderungen: [CHANGELOG.md](https://github.com/{os.environ['GITHUB_REPOSITORY']}/blob/main/CHANGELOG.md)"
+          )
+          open("release_notes.md", "w", encoding="utf-8").write(body)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"RELEASE_NAME={name}\n")
+          PY
+
       # Release für die Version aus VERSION – das Tag legt GitHub selbst an. Neue Builds derselben Version ersetzen die APK.
       - name: GitHub Release
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.APP_VERSION_PLAIN }}
-          name: Safe Home ${{ env.APP_VERSION_PLAIN }}
+          name: ${{ env.RELEASE_NAME }}
           target_commitish: ${{ github.sha }}
           files: out/*.apk
           make_latest: true
           overwrite_files: true
-          body: |
-            **Safe Home für Android ${{ env.APP_VERSION_PLAIN }}** (Build ${{ github.run_number }})
-
-            Installation: `SafeHome-${{ env.APP_VERSION_PLAIN }}.apk` auf dem Handy öffnen und die Installation erlauben. Updates lassen sich direkt über die installierte App spielen.
+          body_path: release_notes.md
