@@ -1,6 +1,6 @@
 # Versionshinweise
 
-Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat eigene Versionshinweise.
+Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
 ## 0.8.0 – Leiste: gewählter Modus mit Namen
 

@@ -1,0 +1,45 @@
+# Versionshinweise aller Releases aus CHANGELOG.md aktuell halten
+name: Release notes
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          rels = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases?per_page=100"]))
+          for r in rels:
+              ver = r["tag_name"].lstrip("v")
+              m = re.search(r"^## " + re.escape(ver) + r"\b.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
+              if not m:
+                  continue
+              t = re.search(r"^## " + re.escape(ver) + r"\b\s*[–-]?\s*(.*)$", text, re.M)
+              name = f"Safe Home {ver}" + (f" – {t.group(1).strip()}" if t and t.group(1).strip() else "")
+              body = m.group(1).strip().replace("### ", "#### ")
+              body += (
+                  "\n\n---\n\n"
+                  f"**Installation:** `SafeHome-{ver}.apk` herunterladen, auf dem Handy öffnen und die Installation erlauben. "
+                  "Ein Update lässt sich direkt über die installierte Version spielen – deine Anmeldung und Einstellungen bleiben erhalten.\n\n"
+                  f"Alle Änderungen: [CHANGELOG.md](https://github.com/{repo}/blob/main/CHANGELOG.md)"
+              )
+              if r.get("name") == name and (r.get("body") or "").strip() == body.strip():
+                  continue
+              subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{repo}/releases/{r['id']}", "-f", f"name={name}", "-f", f"body={body}", "--silent"], check=True)
+              print("aktualisiert:", ver)
+          PY
