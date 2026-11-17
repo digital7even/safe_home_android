@@ -192,7 +192,7 @@ object SafeHomeWidgets {
     const val EXTRA_TITLE = "title"
     const val EXTRA_NUMERIC = "numeric"
 
-    private val providers = listOf(CompactWidget::class.java, SquareWidget::class.java)
+    private val providers = listOf(CompactWidget::class.java, SquareWidget::class.java, BarWidget::class.java)
     private var ticker: Job? = null
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -370,9 +370,10 @@ object SafeHomeWidgets {
         sp(ctx).edit().putString("ui_$id", j.toString()).apply()
     }
 
-    private fun providerOf(ctx: Context, id: Int): Class<*> =
-        if (AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)?.provider?.className == SquareWidget::class.java.name) SquareWidget::class.java
-        else CompactWidget::class.java
+    fun providerOf(ctx: Context, id: Int): Class<*> {
+        val cls = AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)?.provider?.className
+        return providers.firstOrNull { it.name == cls } ?: CompactWidget::class.java
+    }
 
     /** Tasten, die nur die Anzeige im Widget ändern (Ziffernblock, Teilbereiche, Bestätigungen). */
     suspend fun onUi(ctx: Context, id: Int, op: String, intent: Intent) {
@@ -606,6 +607,7 @@ object SafeHomeWidgets {
     private fun render(ctx: Context, provider: Class<*>, id: Int, s0: Snapshot?, loggedIn: Boolean): RemoteViews {
         val s = if (loggedIn) s0 else null
         val u = ui(ctx, id)
+        if (provider == BarWidget::class.java) return renderBarSizes(ctx, id, s, loggedIn, u)
         if (provider != SquareWidget::class.java) {
             return if (u.pad != null && s != null) renderPad(ctx, id, R.layout.widget_pad_wide, u.pad, s)
             else renderCard(ctx, id, s, loggedIn, u, null)
@@ -622,6 +624,165 @@ object SafeHomeWidgets {
         val hdp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180)
         val m = minOf(wdp, hdp)
         return if (m < 100) xs else if (m < 165) sm else lg
+    }
+
+    // ------------------------------------------------------------------ Leiste (einzeilig, 1×1 bis 1×5)
+
+    private enum class Bar { SM, MD, LG, XL }
+
+    private fun renderBarSizes(ctx: Context, id: Int, s: Snapshot?, loggedIn: Boolean, u: Ui): RemoteViews {
+        val xs = renderCard(ctx, id, s, loggedIn, u, Size.XS)
+        val sm = renderBar(ctx, id, s, loggedIn, u, Bar.SM)
+        val md = renderBar(ctx, id, s, loggedIn, u, Bar.MD)
+        val lg = renderBar(ctx, id, s, loggedIn, u, Bar.LG)
+        val xl = renderBar(ctx, id, s, loggedIn, u, Bar.XL)
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            return RemoteViews(
+                mapOf(
+                    android.util.SizeF(40f, 40f) to xs,
+                    android.util.SizeF(110f, 40f) to sm,
+                    android.util.SizeF(180f, 40f) to md,
+                    android.util.SizeF(260f, 40f) to lg,
+                    android.util.SizeF(330f, 40f) to xl,
+                ),
+            )
+        }
+        val wdp = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 260)
+        return when {
+            wdp < 110 -> xs
+            wdp < 180 -> sm
+            wdp < 260 -> md
+            wdp < 330 -> lg
+            else -> xl
+        }
+    }
+
+    /**
+     * Einzeilige Leiste – je breiter, desto mehr:
+     * 2 Felder: Zustand (antippen = nächster Schritt, erneut antippen = schalten),
+     * 3 Felder: + Modusknöpfe, 4 Felder: + Titel, Sirene stumm, Sofort scharf, Teilbereiche, 5 Felder: + Beschriftung der Modi.
+     * Ein PIN wird im kleinen Fenster über dem Startbildschirm abgefragt (für einen Ziffernblock ist die Leiste zu flach).
+     */
+    private fun renderBar(ctx: Context, id: Int, s: Snapshot?, loggedIn: Boolean, u: Ui, bar: Bar): RemoteViews {
+        val layout = when (bar) {
+            Bar.SM -> R.layout.widget_bar_sm
+            Bar.MD -> R.layout.widget_bar_md
+            Bar.LG -> R.layout.widget_bar_lg
+            Bar.XL -> R.layout.widget_bar_xl
+        }
+        val v = RemoteViews(ctx.packageName, layout)
+        val cfg = config(ctx, id)
+        val state = s?.state ?: "unavailable"
+        val lk = look(state)
+        val isAlarm = state == "triggered"
+        v.setInt(R.id.root, "setBackgroundResource", bg(if (isAlarm) "alarm" else lk.tone))
+        v.setInt(R.id.c_ic, "setBackgroundResource", box(if (isAlarm) "alarm" else lk.tone))
+        v.setImageViewResource(R.id.icon, lk.icon)
+        v.setInt(R.id.icon, "setColorFilter", if (isAlarm) 0xFFFFFFFF.toInt() else lk.color)
+        v.setTextViewText(R.id.label, ctx.getString(lk.label))
+        v.setTextColor(R.id.label, if (isAlarm) 0xFFFFFFFF.toInt() else 0xFFEEF3FF.toInt())
+        v.setTextViewText(
+            R.id.sub,
+            when {
+                !loggedIn -> ctx.getString(R.string.w_login)
+                s == null -> ctx.getString(R.string.w_wait)
+                else -> subText(ctx, s, lk)
+            },
+        )
+        v.setTextColor(R.id.sub, if (isAlarm) 0xFFFFE4E6.toInt() else 0xFF9FB1D9.toInt())
+        if (bar == Bar.LG || bar == Bar.XL) v.setTextViewText(R.id.title, cfg.title.ifBlank { s?.name ?: "Safe Home" })
+        val until = countdownUntil(s)
+        if (until != null) {
+            v.setViewVisibility(R.id.timer, View.VISIBLE)
+            v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + (until - System.currentTimeMillis()), "%s", true)
+            v.setChronometerCountDown(R.id.timer, true)
+        } else {
+            v.setViewVisibility(R.id.timer, View.GONE)
+            v.setChronometer(R.id.timer, SystemClock.elapsedRealtime(), null, false)
+        }
+
+        // Kopf: schmal = Schnellwahl mit Bestätigung, sonst neu laden
+        if (bar == Bar.SM && s != null) {
+            val next = if (s.state == "disarmed") "away" else "disarm"
+            if (u.quickUntil > System.currentTimeMillis()) {
+                v.setTextViewText(R.id.label, ctx.getString(R.string.w_confirm, modeLabel(ctx, next)))
+                v.setTextViewText(R.id.sub, ctx.getString(R.string.w_tap_again).replace("\n", " "))
+                val pin = if (next == "disarm") s.pinDisarm else s.pinArm
+                v.setOnClickPendingIntent(R.id.head, action(ctx, id, 40, next, pin, s.numeric, modeLabel(ctx, next), padFits = false))
+            } else {
+                v.setOnClickPendingIntent(R.id.head, uiIntent(ctx, id, 41, "quick"))
+            }
+            return v
+        }
+        v.setOnClickPendingIntent(R.id.head, refreshIntent(ctx, id))
+        if (bar == Bar.SM) return v
+
+        // Sirene stumm / Sofort scharf / Teilbereiche (ab 4 Feldern)
+        val zones = s?.zones.orEmpty()
+        val open = (bar == Bar.LG || bar == Bar.XL) && u.zonesOpen && zones.isNotEmpty() && s != null
+        if (bar == Bar.LG || bar == Bar.XL) {
+            val mute = isAlarm && s?.sirenActive == true
+            v.setViewVisibility(R.id.btn_mute, if (mute) View.VISIBLE else View.GONE)
+            if (mute && s != null) v.setOnClickPendingIntent(R.id.btn_mute, action(ctx, id, 8, "silence", s.pinSilence, s.numeric, ctx.getString(R.string.silence), padFits = false))
+            val skip = s?.state == "arming"
+            v.setViewVisibility(R.id.btn_skip, if (skip) View.VISIBLE else View.GONE)
+            if (skip && s != null) v.setOnClickPendingIntent(R.id.btn_skip, action(ctx, id, 9, "skip", false, s.numeric, ""))
+            val dots = intArrayOf(R.id.zd0, R.id.zd1, R.id.zd2, R.id.zd3, R.id.zd4)
+            v.setViewVisibility(R.id.zdots, if (zones.isNotEmpty()) View.VISIBLE else View.GONE)
+            dots.forEachIndexed { i, d ->
+                val z = zones.getOrNull(i)
+                v.setViewVisibility(d, if (z != null) View.VISIBLE else View.GONE)
+                if (z != null) v.setImageViewResource(d, dot(zoneTone(z.state)))
+            }
+            if (zones.isNotEmpty()) v.setOnClickPendingIntent(R.id.zdots, uiIntent(ctx, id, 10, "zones"))
+            v.setInt(R.id.zdots, "setBackgroundResource", if (u.zonesOpen) R.drawable.wbtn_small else R.drawable.wpill)
+            // Aufgeklappt: Teilbereiche statt Modusknöpfe – antippen schaltet scharf bzw. entschärft
+            v.setViewVisibility(R.id.zchips, if (open) View.VISIBLE else View.GONE)
+            if (open && s != null) {
+                val chips = listOf(
+                    intArrayOf(R.id.zc0, R.id.zc0_dot, R.id.zc0_name),
+                    intArrayOf(R.id.zc1, R.id.zc1_dot, R.id.zc1_name),
+                    intArrayOf(R.id.zc2, R.id.zc2_dot, R.id.zc2_name),
+                )
+                chips.forEachIndexed { i, c ->
+                    val z = zones.getOrNull(i)
+                    v.setViewVisibility(c[0], if (z != null) View.VISIBLE else View.GONE)
+                    if (z == null) return@forEachIndexed
+                    v.setImageViewResource(c[1], dot(zoneTone(z.state)))
+                    v.setTextViewText(c[2], z.name)
+                    val eid = z.entityId ?: return@forEachIndexed
+                    val arm = z.state == "disarmed"
+                    v.setInt(c[0], "setBackgroundResource", if (z.state == "triggered" || z.state == "pending") R.drawable.wbanner else R.drawable.wmode)
+                    v.setOnClickPendingIntent(c[0], action(ctx, id, 11 + i, if (arm) "zone_arm" else "zone", if (arm) z.pinArm else z.pinDisarm, z.numeric, z.name, eid, padFits = false))
+                }
+            }
+        }
+
+        // Modusknöpfe
+        v.setViewVisibility(R.id.modes, if (open) View.GONE else View.VISIBLE)
+        val isAway = state == "armed_away" || (state == "arming" && s?.armingTarget == "away") || (state in listOf("pending", "triggered") && s?.mode == "away")
+        val isNight = state == "armed_night" || (state == "arming" && s?.armingTarget == "night") || (state in listOf("pending", "triggered") && s?.mode == "night")
+        val modes = listOf(
+            Triple("disarm", state == "disarmed", intArrayOf(R.id.btn_home, R.id.btn_home_box, R.id.btn_home_icon, R.id.btn_home_label, R.drawable.wmode_home)),
+            Triple("away", isAway, intArrayOf(R.id.btn_away, R.id.btn_away_box, R.id.btn_away_icon, R.id.btn_away_label, R.drawable.wmode_away)),
+            Triple("night", isNight, intArrayOf(R.id.btn_night, R.id.btn_night_box, R.id.btn_night_icon, R.id.btn_night_label, R.drawable.wmode_night)),
+        )
+        modes.forEachIndexed { i, (mode, active, ids) ->
+            v.setInt(ids[0], "setBackgroundResource", if (active) ids[4] else R.drawable.wmode)
+            v.setInt(ids[1], "setBackgroundResource", if (active) R.drawable.wmode_ic_on else R.drawable.wmode_ic)
+            val fg = if (active) 0xFFFFFFFF.toInt() else 0xFF9FB1D9.toInt()
+            v.setInt(ids[2], "setColorFilter", fg)
+            if (bar == Bar.XL) v.setTextColor(ids[3], fg)
+            val disabled = isAlarm && mode != "disarm"
+            v.setFloat(ids[0], "setAlpha", if (disabled || s == null) 0.35f else 1f)
+            if (s != null && !disabled) {
+                val pin = if (mode == "disarm") s.pinDisarm else s.pinArm
+                v.setOnClickPendingIntent(ids[0], action(ctx, id, 1 + i, mode, pin, s.numeric, modeLabel(ctx, mode), padFits = false))
+            } else {
+                v.setOnClickPendingIntent(ids[0], refreshIntent(ctx, id))
+            }
+        }
+        return v
     }
 
     /** Ziffernblock im Widget (wie das PIN-Feld der Karte). */
@@ -954,6 +1115,9 @@ class CompactWidget : BaseWidget()
 
 /** Wie die Dashboard-Karte „Quadrat“: Status, Personen, Panik-Taste (wählbar) und Moduswahl. */
 class SquareWidget : BaseWidget()
+
+/** Einzeilige Leiste von 1×1 bis 1×5 – zeigt je nach Breite mehr. */
+class BarWidget : BaseWidget()
 
 /** Knöpfe in den Widgets. */
 class WidgetActionReceiver : BroadcastReceiver() {

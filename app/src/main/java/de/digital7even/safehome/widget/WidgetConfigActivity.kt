@@ -59,7 +59,8 @@ class WidgetConfigActivity : ComponentActivity() {
         }
         val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
         val square = info?.provider?.className == SquareWidget::class.java.name
-        val provider: Class<*> = if (square) SquareWidget::class.java else CompactWidget::class.java
+        val provider: Class<*> = SafeHomeWidgets.providerOf(this, id)
+        val bar = provider == BarWidget::class.java
         val start = SafeHomeWidgets.config(this, id)
         enableEdgeToEdge()
         setContent {
@@ -83,7 +84,7 @@ class WidgetConfigActivity : ComponentActivity() {
                             Column {
                                 Text(stringResource(R.string.cfg_head), color = SH.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                                 Text(
-                                    stringResource(if (square) R.string.widget_square_name else R.string.widget_compact_name),
+                                    stringResource(if (square) R.string.widget_square_name else if (bar) R.string.widget_bar_name else R.string.widget_compact_name),
                                     color = SH.muted,
                                     fontSize = 13.sp,
                                 )

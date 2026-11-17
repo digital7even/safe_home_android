@@ -172,4 +172,6 @@
     <string name="z_pending">disarm!</string>
     <string name="z_triggered">ALARM</string>
     <string name="z_off">unavailable</string>
+    <string name="widget_bar_name">Safe Home – Bar</string>
+    <string name="widget_bar_desc">Single row from 1×1 to 1×5: status with countdown, mode selection, silence siren, arm now and partitions – depending on the width.</string>
 </resources>
