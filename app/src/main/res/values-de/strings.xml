@@ -153,7 +153,22 @@
     <string name="cfg_status">Status (aktueller Modus) anzeigen</string>
     <string name="cfg_persons">Personen anzeigen</string>
     <string name="cfg_panic">Panik-Taste anzeigen</string>
-    <string name="cfg_panic_hint">Die Panik-Taste öffnet die App – dort 2 Sekunden halten, wie auf der Karte.</string>
+    <string name="cfg_panic_hint">Die SOS-Taste löst nach zweimaligem Tippen innerhalb von 4 Sekunden den Panikalarm aus – direkt im Widget.</string>
     <string name="cfg_save">Widget speichern</string>
     <string name="panic_title">Panikalarm auslösen?</string>
+    <string name="w_tap_twice">2× tippen</string>
+    <string name="w_tap_again">Nochmal\ntippen</string>
+    <string name="w_confirm">%s?</string>
+    <string name="w_zones">Teilbereiche</string>
+    <string name="w_arm">Scharf</string>
+    <string name="w_pin_enter">PIN eingeben</string>
+    <string name="w_pin_wrong">PIN falsch oder Fehler</string>
+    <string name="w_pin_for">PIN: %s</string>
+    <string name="w_panic_sent">Panikalarm ausgelöst</string>
+    <string name="z_disarmed">unscharf</string>
+    <string name="z_armed">scharf</string>
+    <string name="z_arming">wird scharf</string>
+    <string name="z_pending">entschärfen!</string>
+    <string name="z_triggered">ALARM</string>
+    <string name="z_off">nicht verfügbar</string>
 </resources>

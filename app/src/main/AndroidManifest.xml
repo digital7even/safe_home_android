@@ -86,6 +86,8 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+        <activity android:name=".widget.WidgetPinActivity" android:exported="false" android:theme="@style/Theme.SafeHome.Floating"
+            android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="de.digital7even.safehome.widgetpin" android:launchMode="singleTask" />
         <receiver android:name=".widget.WidgetActionReceiver" android:exported="false" />
     </application>
 </manifest>

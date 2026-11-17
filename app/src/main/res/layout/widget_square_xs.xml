@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wbg_home">
+    <LinearLayout android:id="@+id/xs" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="4dp">
+        <FrameLayout android:id="@+id/c_ic" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/wbox_home">
+            <ImageView android:id="@+id/icon" android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:src="@drawable/ic_w_home" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="#FFEEF3FF" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFEEF3FF" android:textSize="10sp" android:textStyle="bold" android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

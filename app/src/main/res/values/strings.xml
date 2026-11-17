@@ -154,7 +154,22 @@
     <string name="cfg_status">Show status (current mode)</string>
     <string name="cfg_persons">Show people</string>
     <string name="cfg_panic">Show panic button</string>
-    <string name="cfg_panic_hint">The panic button opens the app – hold it there for 2 seconds, just like on the card.</string>
+    <string name="cfg_panic_hint">The SOS button triggers the panic alarm when tapped twice within 4 seconds – right in the widget.</string>
     <string name="cfg_save">Save widget</string>
     <string name="panic_title">Trigger panic alarm?</string>
+    <string name="w_tap_twice">tap twice</string>
+    <string name="w_tap_again">Tap\nagain</string>
+    <string name="w_confirm">%s?</string>
+    <string name="w_zones">Partitions</string>
+    <string name="w_arm">Arm</string>
+    <string name="w_pin_enter">Enter PIN</string>
+    <string name="w_pin_wrong">Wrong PIN or error</string>
+    <string name="w_pin_for">PIN: %s</string>
+    <string name="w_panic_sent">Panic alarm triggered</string>
+    <string name="z_disarmed">disarmed</string>
+    <string name="z_armed">armed</string>
+    <string name="z_arming">arming</string>
+    <string name="z_pending">disarm!</string>
+    <string name="z_triggered">ALARM</string>
+    <string name="z_off">unavailable</string>
 </resources>
