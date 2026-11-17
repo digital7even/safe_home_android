@@ -172,5 +172,5 @@
     <string name="z_triggered">ALARM</string>
     <string name="z_off">nicht verfügbar</string>
     <string name="widget_bar_name">Safe Home – Leiste</string>
-    <string name="widget_bar_desc">Einzeilig von 1×1 bis 1×5: Zustand mit Countdown, Moduswahl, Sirene stumm, Sofort scharf und Teilbereiche – je nach Breite.</string>
+    <string name="widget_bar_desc">Einzeilig von 1×1 bis 1×5, nur Symbole: Logo, Personen mit Profilbild und Status, Moduswahl, Sirene stumm, Sofort scharf und Teilbereiche – je nach Breite.</string>
 </resources>

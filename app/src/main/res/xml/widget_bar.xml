@@ -7,6 +7,4 @@
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
     android:initialLayout="@layout/widget_bar_lg" android:previewLayout="@layout/widget_bar_lg"
     android:previewImage="@mipmap/ic_launcher"
-    android:configure="de.digital7even.safehome.widget.WidgetConfigActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_bar_desc" />

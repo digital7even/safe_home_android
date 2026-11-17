@@ -626,71 +626,56 @@ object SafeHomeWidgets {
         return if (m < 100) xs else if (m < 165) sm else lg
     }
 
-    // ------------------------------------------------------------------ Leiste (einzeilig, 1×1 bis 1×5)
+    // ------------------------------------------------------------------ Leiste (einzeilig, 1×1 bis 1×5, nur Symbole)
 
-    private enum class Bar { SM, MD, LG, XL }
+    private enum class Bar { SM, MD, LG }
+
+    /** Breitenstufen der Leiste: Breite in dp und welche Ansicht. */
+    private val barSteps = listOf(110 to Bar.SM, 150 to Bar.SM, 200 to Bar.MD, 240 to Bar.MD, 280 to Bar.LG, 340 to Bar.LG, 400 to Bar.LG)
 
     private fun renderBarSizes(ctx: Context, id: Int, s: Snapshot?, loggedIn: Boolean, u: Ui): RemoteViews {
         val xs = renderCard(ctx, id, s, loggedIn, u, Size.XS)
-        val sm = renderBar(ctx, id, s, loggedIn, u, Bar.SM)
-        val md = renderBar(ctx, id, s, loggedIn, u, Bar.MD)
-        val lg = renderBar(ctx, id, s, loggedIn, u, Bar.LG)
-        val xl = renderBar(ctx, id, s, loggedIn, u, Bar.XL)
+        // 1×1 nur mit Symbol, ohne Text
+        xs.setViewVisibility(R.id.label, View.GONE)
+        if (s != null && u.quickUntil > System.currentTimeMillis()) {
+            val next = if (s.state == "disarmed") "away" else "disarm"
+            xs.setInt(R.id.c_ic, "setBackgroundResource", R.drawable.wbox_confirm)
+            xs.setImageViewResource(R.id.icon, if (next == "away") R.drawable.ic_w_shield else R.drawable.ic_w_home)
+            xs.setInt(R.id.icon, "setColorFilter", 0xFFFFFFFF.toInt())
+        }
         if (android.os.Build.VERSION.SDK_INT >= 31) {
-            return RemoteViews(
-                mapOf(
-                    android.util.SizeF(40f, 40f) to xs,
-                    android.util.SizeF(110f, 40f) to sm,
-                    android.util.SizeF(180f, 40f) to md,
-                    android.util.SizeF(260f, 40f) to lg,
-                    android.util.SizeF(330f, 40f) to xl,
-                ),
-            )
+            val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
+            map[android.util.SizeF(40f, 40f)] = xs
+            for ((wdp, bar) in barSteps) map[android.util.SizeF(wdp.toFloat(), 40f)] = renderBar(ctx, id, s, loggedIn, u, bar, wdp)
+            return RemoteViews(map)
         }
-        val wdp = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 260)
-        return when {
-            wdp < 110 -> xs
-            wdp < 180 -> sm
-            wdp < 260 -> md
-            wdp < 330 -> lg
-            else -> xl
-        }
+        val wdp = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
+        val step = barSteps.lastOrNull { wdp >= it.first } ?: return xs
+        return renderBar(ctx, id, s, loggedIn, u, step.second, wdp)
     }
 
     /**
-     * Einzeilige Leiste – je breiter, desto mehr:
-     * 2 Felder: Zustand (antippen = nächster Schritt, erneut antippen = schalten),
-     * 3 Felder: + Modusknöpfe, 4 Felder: + Titel, Sirene stumm, Sofort scharf, Teilbereiche, 5 Felder: + Beschriftung der Modi.
-     * Ein PIN wird im kleinen Fenster über dem Startbildschirm abgefragt (für einen Ziffernblock ist die Leiste zu flach).
+     * Einzeilige Leiste – nur Symbole, kein Text: vorn das Safe-Home-Logo, dann die Personen mit Profilbild
+     * (grüner Ring = zuhause, grau = unterwegs), dann die Knöpfe. Je breiter, desto mehr:
+     * 1×2 Zustand als Schnellwahl (antippen, nochmal antippen), ab 1×3 die drei Modusknöpfe,
+     * ab 1×4 zusätzlich Sirene stumm, Sofort scharf und die Teilbereiche.
+     * Einen PIN fragt das kleine Fenster über dem Startbildschirm ab (für einen Ziffernblock ist die Leiste zu flach).
      */
-    private fun renderBar(ctx: Context, id: Int, s: Snapshot?, loggedIn: Boolean, u: Ui, bar: Bar): RemoteViews {
+    private fun renderBar(ctx: Context, id: Int, s: Snapshot?, loggedIn: Boolean, u: Ui, bar: Bar, wdp: Int): RemoteViews {
         val layout = when (bar) {
             Bar.SM -> R.layout.widget_bar_sm
             Bar.MD -> R.layout.widget_bar_md
             Bar.LG -> R.layout.widget_bar_lg
-            Bar.XL -> R.layout.widget_bar_xl
         }
         val v = RemoteViews(ctx.packageName, layout)
-        val cfg = config(ctx, id)
-        val state = s?.state ?: "unavailable"
+        val state = if (loggedIn) s?.state ?: "unavailable" else "unavailable"
         val lk = look(state)
         val isAlarm = state == "triggered"
         v.setInt(R.id.root, "setBackgroundResource", bg(if (isAlarm) "alarm" else lk.tone))
-        v.setInt(R.id.c_ic, "setBackgroundResource", box(if (isAlarm) "alarm" else lk.tone))
-        v.setImageViewResource(R.id.icon, lk.icon)
-        v.setInt(R.id.icon, "setColorFilter", if (isAlarm) 0xFFFFFFFF.toInt() else lk.color)
-        v.setTextViewText(R.id.label, ctx.getString(lk.label))
-        v.setTextColor(R.id.label, if (isAlarm) 0xFFFFFFFF.toInt() else 0xFFEEF3FF.toInt())
-        v.setTextViewText(
-            R.id.sub,
-            when {
-                !loggedIn -> ctx.getString(R.string.w_login)
-                s == null -> ctx.getString(R.string.w_wait)
-                else -> subText(ctx, s, lk)
-            },
-        )
-        v.setTextColor(R.id.sub, if (isAlarm) 0xFFFFE4E6.toInt() else 0xFF9FB1D9.toInt())
-        if (bar == Bar.LG || bar == Bar.XL) v.setTextViewText(R.id.title, cfg.title.ifBlank { s?.name ?: "Safe Home" })
+        v.setOnClickPendingIntent(R.id.logo, refreshIntent(ctx, id))
+        v.setOnClickPendingIntent(R.id.persons, refreshIntent(ctx, id))
+
+        // Countdown als Zahl (nur während einer Verzögerung)
         val until = countdownUntil(s)
         if (until != null) {
             v.setViewVisibility(R.id.timer, View.VISIBLE)
@@ -701,30 +686,74 @@ object SafeHomeWidgets {
             v.setChronometer(R.id.timer, SystemClock.elapsedRealtime(), null, false)
         }
 
-        // Kopf: schmal = Schnellwahl mit Bestätigung, sonst neu laden
-        if (bar == Bar.SM && s != null) {
+        val zones = if (loggedIn) s?.zones.orEmpty() else emptyList()
+        val open = bar == Bar.LG && u.zonesOpen && zones.isNotEmpty()
+        // Platz für Profilbilder: Breite minus Logo, Knöpfe und Ränder
+        var fixed = 18 + 42 + if (bar == Bar.SM) 46 else 138
+        if (bar == Bar.LG && zones.isNotEmpty()) fixed += if (open) 46 * minOf(3, zones.size) + 60 - 138 else 60
+        if (until != null) fixed += 50
+        if (bar == Bar.LG && isAlarm && s?.sirenActive == true) fixed += 46
+        if (bar == Bar.LG && state == "arming") fixed += 46
+        val maxAv = ((wdp - fixed) / 38).coerceIn(0, 6)
+
+        // Personen mit Profilbild und Status
+        val persons = if (loggedIn) s?.persons.orEmpty() else emptyList()
+        val slots = listOf(
+            intArrayOf(R.id.p0, R.id.p0_img, R.id.p0_initial), intArrayOf(R.id.p1, R.id.p1_img, R.id.p1_initial),
+            intArrayOf(R.id.p2, R.id.p2_img, R.id.p2_initial), intArrayOf(R.id.p3, R.id.p3_img, R.id.p3_initial),
+            intArrayOf(R.id.p4, R.id.p4_img, R.id.p4_initial), intArrayOf(R.id.p5, R.id.p5_img, R.id.p5_initial),
+        ).take(if (bar == Bar.SM) 1 else if (bar == Bar.MD) 2 else 6)
+        slots.forEachIndexed { i, ids ->
+            val p = persons.getOrNull(i)?.takeIf { i < maxAv }
+            if (p == null) {
+                v.setViewVisibility(ids[0], View.GONE)
+                return@forEachIndexed
+            }
+            v.setViewVisibility(ids[0], View.VISIBLE)
+            v.setInt(ids[0], "setBackgroundResource", if (p.home) R.drawable.wav_home else R.drawable.wav)
+            v.setContentDescription(ids[0], p.name)
+            val bmp = p.picture?.let { pic -> avatarFile(ctx, pic).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path, BitmapFactory.Options().apply { inSampleSize = 2 }) } }
+            if (bmp != null) {
+                v.setImageViewBitmap(ids[1], if (p.home) bmp else gray(bmp))
+                v.setViewVisibility(ids[1], View.VISIBLE)
+                v.setViewVisibility(ids[2], View.GONE)
+                v.setInt(ids[1], "setImageAlpha", if (p.home) 255 else 140)
+            } else {
+                v.setViewVisibility(ids[1], View.GONE)
+                v.setViewVisibility(ids[2], View.VISIBLE)
+                v.setTextViewText(ids[2], p.name.take(1).uppercase())
+                v.setTextColor(ids[2], if (p.home) 0xFFFFFFFF.toInt() else 0x8C9FB1D9.toInt())
+            }
+        }
+
+        // 1×2: Zustand als Symbol – antippen zeigt das Ziel, nochmal antippen schaltet
+        if (bar == Bar.SM) {
+            v.setInt(R.id.c_ic, "setBackgroundResource", box(if (isAlarm) "alarm" else lk.tone))
+            v.setImageViewResource(R.id.icon, lk.icon)
+            v.setInt(R.id.icon, "setColorFilter", if (isAlarm) 0xFFFFFFFF.toInt() else lk.color)
+            if (s == null || !loggedIn) {
+                v.setOnClickPendingIntent(R.id.c_ic, refreshIntent(ctx, id))
+                return v
+            }
             val next = if (s.state == "disarmed") "away" else "disarm"
             if (u.quickUntil > System.currentTimeMillis()) {
-                v.setTextViewText(R.id.label, ctx.getString(R.string.w_confirm, modeLabel(ctx, next)))
-                v.setTextViewText(R.id.sub, ctx.getString(R.string.w_tap_again).replace("\n", " "))
+                v.setInt(R.id.c_ic, "setBackgroundResource", R.drawable.wbox_confirm)
+                v.setImageViewResource(R.id.icon, if (next == "away") R.drawable.ic_w_shield else R.drawable.ic_w_home)
+                v.setInt(R.id.icon, "setColorFilter", 0xFFFFFFFF.toInt())
                 val pin = if (next == "disarm") s.pinDisarm else s.pinArm
-                v.setOnClickPendingIntent(R.id.head, action(ctx, id, 40, next, pin, s.numeric, modeLabel(ctx, next), padFits = false))
+                v.setOnClickPendingIntent(R.id.c_ic, action(ctx, id, 40, next, pin, s.numeric, modeLabel(ctx, next), padFits = false))
             } else {
-                v.setOnClickPendingIntent(R.id.head, uiIntent(ctx, id, 41, "quick"))
+                v.setOnClickPendingIntent(R.id.c_ic, uiIntent(ctx, id, 41, "quick"))
             }
             return v
         }
-        v.setOnClickPendingIntent(R.id.head, refreshIntent(ctx, id))
-        if (bar == Bar.SM) return v
 
-        // Sirene stumm / Sofort scharf / Teilbereiche (ab 4 Feldern)
-        val zones = s?.zones.orEmpty()
-        val open = (bar == Bar.LG || bar == Bar.XL) && u.zonesOpen && zones.isNotEmpty() && s != null
-        if (bar == Bar.LG || bar == Bar.XL) {
+        // Ab 1×4: Sirene stumm, Sofort scharf, Teilbereiche
+        if (bar == Bar.LG) {
             val mute = isAlarm && s?.sirenActive == true
             v.setViewVisibility(R.id.btn_mute, if (mute) View.VISIBLE else View.GONE)
             if (mute && s != null) v.setOnClickPendingIntent(R.id.btn_mute, action(ctx, id, 8, "silence", s.pinSilence, s.numeric, ctx.getString(R.string.silence), padFits = false))
-            val skip = s?.state == "arming"
+            val skip = state == "arming" && s != null
             v.setViewVisibility(R.id.btn_skip, if (skip) View.VISIBLE else View.GONE)
             if (skip && s != null) v.setOnClickPendingIntent(R.id.btn_skip, action(ctx, id, 9, "skip", false, s.numeric, ""))
             val dots = intArrayOf(R.id.zd0, R.id.zd1, R.id.zd2, R.id.zd3, R.id.zd4)
@@ -736,46 +765,39 @@ object SafeHomeWidgets {
             }
             if (zones.isNotEmpty()) v.setOnClickPendingIntent(R.id.zdots, uiIntent(ctx, id, 10, "zones"))
             v.setInt(R.id.zdots, "setBackgroundResource", if (u.zonesOpen) R.drawable.wbtn_small else R.drawable.wpill)
-            // Aufgeklappt: Teilbereiche statt Modusknöpfe – antippen schaltet scharf bzw. entschärft
+            // Aufgeklappt: je Teilbereich ein Knopf (Punkt in seiner Farbe) – antippen schaltet scharf bzw. entschärft
             v.setViewVisibility(R.id.zchips, if (open) View.VISIBLE else View.GONE)
             if (open && s != null) {
-                val chips = listOf(
-                    intArrayOf(R.id.zc0, R.id.zc0_dot, R.id.zc0_name),
-                    intArrayOf(R.id.zc1, R.id.zc1_dot, R.id.zc1_name),
-                    intArrayOf(R.id.zc2, R.id.zc2_dot, R.id.zc2_name),
-                )
+                val chips = listOf(intArrayOf(R.id.zc0, R.id.zc0_dot), intArrayOf(R.id.zc1, R.id.zc1_dot), intArrayOf(R.id.zc2, R.id.zc2_dot))
                 chips.forEachIndexed { i, c ->
                     val z = zones.getOrNull(i)
                     v.setViewVisibility(c[0], if (z != null) View.VISIBLE else View.GONE)
                     if (z == null) return@forEachIndexed
                     v.setImageViewResource(c[1], dot(zoneTone(z.state)))
-                    v.setTextViewText(c[2], z.name)
+                    v.setContentDescription(c[0], z.name)
+                    v.setInt(c[0], "setBackgroundResource", if (z.state == "triggered" || z.state == "pending") R.drawable.wbanner else R.drawable.wmode)
                     val eid = z.entityId ?: return@forEachIndexed
                     val arm = z.state == "disarmed"
-                    v.setInt(c[0], "setBackgroundResource", if (z.state == "triggered" || z.state == "pending") R.drawable.wbanner else R.drawable.wmode)
                     v.setOnClickPendingIntent(c[0], action(ctx, id, 11 + i, if (arm) "zone_arm" else "zone", if (arm) z.pinArm else z.pinDisarm, z.numeric, z.name, eid, padFits = false))
                 }
             }
         }
 
-        // Modusknöpfe
+        // Modusknöpfe nur als Symbole – der aktive Modus leuchtet in seiner Farbe
         v.setViewVisibility(R.id.modes, if (open) View.GONE else View.VISIBLE)
         val isAway = state == "armed_away" || (state == "arming" && s?.armingTarget == "away") || (state in listOf("pending", "triggered") && s?.mode == "away")
         val isNight = state == "armed_night" || (state == "arming" && s?.armingTarget == "night") || (state in listOf("pending", "triggered") && s?.mode == "night")
         val modes = listOf(
-            Triple("disarm", state == "disarmed", intArrayOf(R.id.btn_home, R.id.btn_home_box, R.id.btn_home_icon, R.id.btn_home_label, R.drawable.wmode_home)),
-            Triple("away", isAway, intArrayOf(R.id.btn_away, R.id.btn_away_box, R.id.btn_away_icon, R.id.btn_away_label, R.drawable.wmode_away)),
-            Triple("night", isNight, intArrayOf(R.id.btn_night, R.id.btn_night_box, R.id.btn_night_icon, R.id.btn_night_label, R.drawable.wmode_night)),
+            Triple("disarm", state == "disarmed", intArrayOf(R.id.btn_home, R.id.btn_home_icon, R.drawable.wmode_home)),
+            Triple("away", isAway, intArrayOf(R.id.btn_away, R.id.btn_away_icon, R.drawable.wmode_away)),
+            Triple("night", isNight, intArrayOf(R.id.btn_night, R.id.btn_night_icon, R.drawable.wmode_night)),
         )
         modes.forEachIndexed { i, (mode, active, ids) ->
-            v.setInt(ids[0], "setBackgroundResource", if (active) ids[4] else R.drawable.wmode)
-            v.setInt(ids[1], "setBackgroundResource", if (active) R.drawable.wmode_ic_on else R.drawable.wmode_ic)
-            val fg = if (active) 0xFFFFFFFF.toInt() else 0xFF9FB1D9.toInt()
-            v.setInt(ids[2], "setColorFilter", fg)
-            if (bar == Bar.XL) v.setTextColor(ids[3], fg)
+            v.setInt(ids[0], "setBackgroundResource", if (active) ids[2] else R.drawable.wmode)
+            v.setInt(ids[1], "setColorFilter", if (active) 0xFFFFFFFF.toInt() else 0xFF9FB1D9.toInt())
             val disabled = isAlarm && mode != "disarm"
-            v.setFloat(ids[0], "setAlpha", if (disabled || s == null) 0.35f else 1f)
-            if (s != null && !disabled) {
+            v.setFloat(ids[0], "setAlpha", if (disabled || s == null || !loggedIn) 0.35f else 1f)
+            if (s != null && loggedIn && !disabled) {
                 val pin = if (mode == "disarm") s.pinDisarm else s.pinArm
                 v.setOnClickPendingIntent(ids[0], action(ctx, id, 1 + i, mode, pin, s.numeric, modeLabel(ctx, mode), padFits = false))
             } else {
