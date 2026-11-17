@@ -51,6 +51,9 @@ data class Alarm(
     val nightTime: Toggle?,
     val weekActive: Boolean,
     val events: List<LogEvent>,
+    /** Modus, in dem die Anlage zuletzt scharf war (auch während Eingangsverzögerung/Alarm). */
+    val mode: String? = null,
+    val autoArmPending: Boolean = false,
 ) {
     /** PIN fürs Entschärfen nötig? */
     val codeRequired: Boolean get() = codeFormat != null
@@ -154,6 +157,8 @@ object AlarmParser {
             nightTime = toggle(a.optString("night_auto_entity")),
             weekActive = a.optBoolean("week_active", false),
             events = events,
+            mode = a.optString("mode").takeIf { it.isNotEmpty() && it != "null" },
+            autoArmPending = a.optBoolean("auto_arm_pending", false),
         )
     }
 

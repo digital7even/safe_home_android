@@ -151,13 +151,26 @@ fun HomeScreen(onSettings: () -> Unit) {
         }
     }
 
+    var panicAsk by remember { mutableStateOf(false) }
+
     // Vom Widget angeforderter Modus (z. B. „Zuhause“ mit PIN)
     val widgetMode by de.digital7even.safehome.widget.WidgetLaunch.mode.collectAsState()
     LaunchedEffect(widgetMode, alarm?.entityId) {
         val m = widgetMode
         if (m != null && alarm != null) {
             de.digital7even.safehome.widget.WidgetLaunch.mode.value = null
-            requestMode(alarm, m)
+            when {
+                m == "panic" -> panicAsk = true
+                m == "silence" -> withPin(alarm.silenceCodeRequired && alarm.codeRequired, alarm.codeNumeric, ctx.getString(R.string.silence)) { code ->
+                    g.repo.silence(alarm.entityId, code)
+                }
+                m.startsWith("zone:") -> {
+                    val eid = m.removePrefix("zone:")
+                    val z = alarm.zones.firstOrNull { it.entityId == eid }
+                    if (z != null) withPin(z.codeRequired, z.codeNumeric, ctx.getString(R.string.pin_for, z.name)) { code -> g.repo.setMode(eid, "disarm", code) }
+                }
+                else -> requestMode(alarm, m)
+            }
         }
     }
 
@@ -225,6 +238,23 @@ fun HomeScreen(onSettings: () -> Unit) {
             Spacer(Modifier.height(24.dp))
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).safeDrawingPadding())
+    }
+
+    // Panik-Taste aus dem Widget: hier 2 Sekunden halten (wie auf der Karte)
+    if (panicAsk && alarm != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { panicAsk = false },
+            title = { Text(stringResource(R.string.panic_title)) },
+            text = {
+                PanicButton {
+                    panicAsk = false
+                    exec({ g.repo.panic(alarm.entityId) })
+                }
+            },
+            confirmButton = {},
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { panicAsk = false }) { Text(stringResource(android.R.string.cancel)) } },
+            containerColor = SH.bg2,
+        )
     }
 
     pin?.let { req ->

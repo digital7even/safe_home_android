@@ -100,7 +100,7 @@ private fun EntryFrame(onBack: (() -> Unit)? = null, content: @Composable () -> 
 }
 
 @Composable
-private fun PrimaryButton(text: String, busy: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryButton(text: String, busy: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
@@ -423,7 +423,7 @@ fun OptionRow(icon: ImageVector, title: String, text: String, checked: Boolean, 
         Icon(icon, null, tint = if (checked) SH.accent else SH.muted, modifier = Modifier.size(26.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = SH.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(text, color = SH.muted, fontSize = 13.sp)
+            if (text.isNotEmpty()) Text(text, color = SH.muted, fontSize = 13.sp)
         }
         Spacer(Modifier.width(4.dp))
         Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)

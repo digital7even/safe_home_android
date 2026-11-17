@@ -13,12 +13,11 @@ Native Android-App für die Integration <a href="https://github.com/digital7even
 - **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern aus Home Assistant, offene Sensoren, schwache Batterien, Haushalts-Meldungen, Protokoll. Bei Alarm wird die ganze App rot.
 - **Device Tracker** – die App meldet sich bei Home Assistant als Gerät an und liefert den Standort (stromsparend, dazu eine Geofence um die Home-Zone für sofortiges Kommen und Gehen). Damit funktioniert „Anwesenheit“ in Safe Home. Ob der Standort gesendet wird, entscheidest du bei der Einrichtung. Der eigenen Person zugeordnet wird der Tracker nur, wenn du das Kästchen *Meiner Person zuordnen* anhakst (nur als Admin, jederzeit in den App-Einstellungen änderbar).
 - **Alarm-Benachrichtigungen ohne Google-Dienste** – auf Wunsch hält die App eine Dauerverbindung zu Home Assistant: Alarme erscheinen sofort im Vollbild, auch auf dem Sperrbildschirm; Push-Nachrichten von Safe Home (`notify.mobile_app_<gerät>`) kommen über den lokalen Push-Kanal – inklusive Tasten *Sirene stumm* und *Entschärfen*. **Komplett abschaltbar.**
-- **Widgets für den Startbildschirm** im Design der Alarmanlage, in drei Größen:
-  - *Status* (2×2) – Zustand auf einen Blick, Countdown läuft live mit
-  - *Leiste* (4×1) – Zustand und Knöpfe Zuhause / Unterwegs / Nacht
-  - *Übersicht* (4×3) – Zustand, Moduswahl, Personen mit Profilbild und offene Sensoren
+- **Widgets für den Startbildschirm** – aufgebaut wie die Dashboard-Karten, mit denselben Funktionen:
+  - *Kompakt* (4×2) – Statusbox, Titel, Zustand mit Countdown und Fortschrittsbalken, *Sirene stumm* bei Alarm, *Sofort scharf* während der Ausgangsverzögerung, Teilbereiche als Punkte, rotes Banner mit *Entschärfen* bei Alarm in einem Teilbereich, Moduswahl Zuhause / Unterwegs / Nacht
+  - *Quadrat* (3×3) – Zustand oben, in der Mitte wählbar Status, Personen mit Profilbild und runde SOS-Taste, unten die Moduswahl
 
-  Verlangt die Alarmanlage einen PIN, öffnet der Knopf die App mit der PIN-Abfrage. Bei Alarm werden die Widgets rot. Aktuell sind sie sofort, solange die Dauerverbindung läuft – sonst beim Antippen von ⟳, nach jedem Knopfdruck und alle 30 Minuten.
+  Beim Hinzufügen (und später per langem Druck → Einstellungen) legst du wie bei der Karte Titel und – beim Quadrat – die Bereiche in der Mitte fest. Verlangt die Alarmanlage einen PIN, öffnet der Knopf die App mit der PIN-Abfrage; die SOS-Taste öffnet die App, dort wird sie 2 Sekunden gehalten. Bei Alarm wird das ganze Widget rot. Aktuell sind die Widgets sofort, solange die Dauerverbindung läuft – sonst nach jedem Knopfdruck, nach Ablauf eines Countdowns und alle 30 Minuten.
 - **Admins** öffnen in der App die komplette **Safe-Home-Einstellungsseite** – automatisch angemeldet. Normale Benutzer sehen nur die Bedienung.
 - Deutsch und Englisch, ab Android 8.
 
