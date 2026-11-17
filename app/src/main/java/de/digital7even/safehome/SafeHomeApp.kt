@@ -37,7 +37,7 @@ class Graph(val context: Context) {
     /** Beim Start der App und nach dem Neustart des Geräts: Hintergrundfunktionen wieder aufnehmen. */
     fun resumeBackground() {
         if (!prefs.isLoggedIn || !prefs.onboarded) return
-        if (prefs.pushEnabled) ConnectionService.start(context)
+        ConnectionService.sync(context)
         if (prefs.trackerEnabled) LocationTracker.start(context)
         scope.launch {
             try {

@@ -2,6 +2,14 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.9.0 – Widgets live
+
+### Verbessert
+- **Widgets zeigen Änderungen sofort.** Solange der Bildschirm an ist, hält die App die Verbindung zu Home Assistant offen – jede Änderung erscheint direkt im Widget, zusätzlich wird alle 10 Sekunden nachgeladen.
+- **Beim Einschalten des Bildschirms** werden die Widgets sofort aktualisiert.
+- Bei ausgeschaltetem Bildschirm ruht die Verbindung und schont den Akku (außer die Alarm-Benachrichtigungen sind an).
+- Neue Einstellung **Widgets live aktualisieren** in der App – standardmäßig an, nur aktiv, wenn ein Widget auf dem Startbildschirm liegt.
+
 ## 0.8.0 – Leiste: gewählter Modus mit Namen
 
 ### Verbessert

@@ -44,7 +44,7 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 - **PIN direkt im Widget** – braucht ein Knopf einen PIN, erscheint ein Ziffernblock im Widget. Wo dafür kein Platz ist, öffnet sich ein kleines Fenster über dem Startbildschirm.
 - **Schutz vor Versehen** – die SOS-Taste löst erst nach zweimaligem Tippen aus, die Schnellwahl im 1×1-Widget fragt einmal nach („Unterwegs?“).
 - **Einrichtung** – Titel und Inhalt legst du beim Hinzufügen fest, später per langem Druck → Einstellungen.
-- **Immer aktuell** – solange die Alarm-Benachrichtigungen eingeschaltet sind, sofort. Sonst nach jedem Knopfdruck, nach Ablauf eines Countdowns und alle 30 Minuten.
+- **Immer aktuell** – solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach; beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung. Abschaltbar in den Einstellungen der App (*Widgets live aktualisieren*).
 
 ### Alarm-Benachrichtigungen
 
@@ -100,8 +100,8 @@ Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den 
 | Benachrichtigungen | Alarme und Push-Nachrichten |
 | Vollbild-Benachrichtigung | Alarm über dem Sperrbildschirm |
 | Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort senden* an ist |
-| Dienst im Vordergrund | Verbindung für Alarm-Benachrichtigungen – nur, wenn eingeschaltet |
-| Start nach dem Hochfahren | Alarm-Benachrichtigungen und Anwesenheit nach einem Neustart fortsetzen |
+| Dienst im Vordergrund | Verbindung für Alarm-Benachrichtigungen und Widgets – nur, wenn eingeschaltet |
+| Start nach dem Hochfahren | Alarm-Benachrichtigungen, Widgets und Anwesenheit nach einem Neustart fortsetzen |
 
 ## Häufige Fragen
 

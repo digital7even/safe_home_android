@@ -123,7 +123,7 @@
     <string name="ch_messages">Messages</string>
     <string name="ch_messages_desc">Notifications from Home Assistant and Safe Home.</string>
     <string name="ch_service">Connection</string>
-    <string name="ch_service_desc">Shows that the background connection for alarms is running.</string>
+    <string name="ch_service_desc">Shows that the connection for alarms or widgets is running.</string>
     <string name="service_title">Safe Home is ready</string>
     <string name="service_text">Connected for alarm notifications</string>
     <string name="alarm_intrusion">Intrusion detected</string>
@@ -174,4 +174,8 @@
     <string name="z_off">unavailable</string>
     <string name="widget_bar_name">Safe Home – Bar</string>
     <string name="widget_bar_desc">Single row from 1×1 to 1×5, icons only: logo, people with profile picture and status, mode selection, silence siren, arm now and partitions – depending on the width.</string>
+    <string name="widgets">Widgets</string>
+    <string name="opt_widget_live">Keep widgets live</string>
+    <string name="opt_widget_live_text">While the screen is on, widgets show every change immediately and refresh every 10 seconds – right away when the screen turns on. With the screen off, the connection rests.</string>
+    <string name="service_text_widgets">Keeping the widgets up to date</string>
 </resources>

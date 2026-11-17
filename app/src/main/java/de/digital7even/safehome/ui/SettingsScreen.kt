@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Tune
@@ -220,6 +221,16 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                 }
             }
 
+            // ------------------------------------------------------------ Widgets live (abschaltbar)
+            ShCard(title = stringResource(R.string.widgets)) {
+                var live by remember { mutableStateOf(g.prefs.widgetLive) }
+                OptionRow(Icons.Rounded.Refresh, stringResource(R.string.opt_widget_live), stringResource(R.string.opt_widget_live_text), live) { on ->
+                    live = on
+                    g.prefs.widgetLive = on
+                    ConnectionService.sync(ctx)
+                }
+            }
+
             // ------------------------------------------------------------ Alarm-Benachrichtigungen (Variante A, abschaltbar)
             ShCard(title = stringResource(R.string.notifications)) {
                 OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.opt_push), stringResource(R.string.opt_push_text), push) { on ->
@@ -227,9 +238,10 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                     g.prefs.pushEnabled = on
                     if (on) {
                         if (Build.VERSION.SDK_INT >= 33 && !Notifications.canPost(ctx)) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        ConnectionService.start(ctx)
+                        ConnectionService.sync(ctx)
                     } else {
-                        ConnectionService.stop(ctx)
+                        // Läuft weiter, falls die Widgets live gehalten werden – dann nur ohne Push
+                        ConnectionService.sync(ctx)
                         Notifications.cancelAlarm(ctx)
                     }
                 }

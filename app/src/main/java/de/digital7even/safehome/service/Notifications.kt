@@ -168,11 +168,11 @@ object Notifications {
 
     fun cancelAlarm(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_ALARM)
 
-    fun serviceNotification(ctx: Context): android.app.Notification =
+    fun serviceNotification(ctx: Context, push: Boolean = true): android.app.Notification =
         NotificationCompat.Builder(ctx, CH_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_safehome)
             .setContentTitle(ctx.getString(R.string.service_title))
-            .setContentText(ctx.getString(R.string.service_text))
+            .setContentText(ctx.getString(if (push) R.string.service_text else R.string.service_text_widgets))
             .setOngoing(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)

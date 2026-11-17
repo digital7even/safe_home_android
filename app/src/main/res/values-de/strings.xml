@@ -122,7 +122,7 @@
     <string name="ch_messages">Meldungen</string>
     <string name="ch_messages_desc">Benachrichtigungen von Home Assistant und Safe Home.</string>
     <string name="ch_service">Verbindung</string>
-    <string name="ch_service_desc">Hinweis, dass die Dauerverbindung für Alarme läuft.</string>
+    <string name="ch_service_desc">Hinweis, dass die Verbindung für Alarme bzw. Widgets läuft.</string>
     <string name="service_title">Safe Home ist bereit</string>
     <string name="service_text">Verbunden für Alarm-Benachrichtigungen</string>
     <string name="alarm_intrusion">Einbruch erkannt</string>
@@ -173,4 +173,8 @@
     <string name="z_off">nicht verfügbar</string>
     <string name="widget_bar_name">Safe Home – Leiste</string>
     <string name="widget_bar_desc">Einzeilig von 1×1 bis 1×5, nur Symbole: Logo, Personen mit Profilbild und Status, Moduswahl, Sirene stumm, Sofort scharf und Teilbereiche – je nach Breite.</string>
+    <string name="widgets">Widgets</string>
+    <string name="opt_widget_live">Widgets live aktualisieren</string>
+    <string name="opt_widget_live_text">Solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach – beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung.</string>
+    <string name="service_text_widgets">Hält die Widgets aktuell</string>
 </resources>

@@ -332,7 +332,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             } catch (_: Exception) {
                 // wird beim nächsten Start erneut versucht
             }
-            if (g.prefs.pushEnabled) ConnectionService.start(ctx)
+            ConnectionService.sync(ctx)
             if (g.prefs.trackerEnabled) LocationTracker.start(ctx)
             busy = false
             onDone()

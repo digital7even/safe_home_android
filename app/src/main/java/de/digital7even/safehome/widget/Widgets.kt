@@ -219,7 +219,7 @@ object SafeHomeWidgets {
         sp(ctx).edit().apply { ids.forEach { remove("cfg_$it"); remove("ui_$it") } }.apply()
     }
 
-    private fun hasWidgets(ctx: Context): Boolean {
+    fun hasWidgets(ctx: Context): Boolean {
         val m = AppWidgetManager.getInstance(ctx)
         return providers.any { m.getAppWidgetIds(ComponentName(ctx, it)).isNotEmpty() }
     }
@@ -1149,6 +1149,14 @@ abstract class BaseWidget : AppWidgetProvider() {
     /** Größe geändert (z. B. Quadrat 1×1 ↔ 2×2 ↔ 3×3) – vor Android 12 selbst die passende Ansicht wählen. */
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
         SafeHomeWidgets.update(context, this::class.java, appWidgetId)
+    }
+
+    override fun onEnabled(context: Context) {
+        de.digital7even.safehome.service.ConnectionService.sync(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        de.digital7even.safehome.service.ConnectionService.sync(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {

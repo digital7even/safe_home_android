@@ -92,6 +92,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("push_enabled", false)
         set(v) = sp.edit().putBoolean("push_enabled", v).apply()
 
+    /** Widgets live halten: Verbindung, solange der Bildschirm an ist (nur wenn Widgets auf dem Startbildschirm liegen). */
+    var widgetLive: Boolean
+        get() = sp.getBoolean("widget_live", true)
+        set(v) = sp.edit().putBoolean("widget_live", v).apply()
+
     /** Home-Zone für die Geofence (aus zone.home). */
     var homeZone: Triple<Double, Double, Float>?
         get() {
