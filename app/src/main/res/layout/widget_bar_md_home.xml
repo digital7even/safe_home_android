@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/wbg_home" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp">
+    <ImageView android:id="@+id/logo" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginEnd="10dp" android:src="@drawable/logo_white" android:contentDescription="Safe Home" />
+    <LinearLayout android:id="@+id/persons" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <FrameLayout android:id="@+id/p0" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="4dp" android:background="@drawable/wav" android:padding="2dp" android:visibility="gone">
+            <ImageView android:id="@+id/p0_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/p0_initial" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FF9FB1D9" android:textSize="13sp" android:textStyle="bold" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/p1" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="4dp" android:background="@drawable/wav" android:padding="2dp" android:visibility="gone">
+            <ImageView android:id="@+id/p1_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/p1_initial" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FF9FB1D9" android:textSize="13sp" android:textStyle="bold" />
+        </FrameLayout>
+    </LinearLayout>
+    <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+    
+    <LinearLayout android:id="@+id/modes" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end|center_vertical">
+    <LinearLayout android:id="@+id/btn_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/wmode"
+        android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="10dp" android:contentDescription="@string/mode_home">
+        <ImageView android:id="@+id/btn_home_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_home" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/btn_home_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:textColor="#FFFFFFFF"
+            android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:text="@string/mode_home" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/btn_away" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/wmode" android:contentDescription="@string/mode_away">
+        <ImageView android:id="@+id/btn_away_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_w_shield" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/btn_night" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/wmode" android:contentDescription="@string/mode_night">
+        <ImageView android:id="@+id/btn_night_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_w_moon" android:importantForAccessibility="no" />
+    </FrameLayout>
+    </LinearLayout>
+    
+</LinearLayout>
