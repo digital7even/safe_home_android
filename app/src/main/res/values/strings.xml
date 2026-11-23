@@ -202,7 +202,7 @@
     <string name="loud_time">Time</string>
     <string name="loud_time_always">Always</string>
     <string name="loud_time_custom">Custom time</string>
-    <string name="loud_time_siren">Same as Safe Home's siren time window</string>
+    <string name="loud_time_siren">Same as Safe Home\'s siren time window</string>
     <string name="loud_time_siren_now">Currently %1$s – %2$s</string>
     <string name="loud_time_siren_off">No time window set in Safe Home – so always</string>
     <string name="loud_time_siren_unknown">Needs Safe Home 1.24.0 or newer – always until then</string>

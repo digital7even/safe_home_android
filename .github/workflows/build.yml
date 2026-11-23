@@ -71,9 +71,9 @@ jobs:
         with:
           name: SafeHome-${{ env.APP_VERSION }}
           path: out/*.apk
+          retention-days: 3
 
       # Versionshinweise für dieses Release aus CHANGELOG.md (Abschnitt der aktuellen Version)
-          retention-days: 3
       - name: Release notes
         run: |
           python3 - <<'PY'
