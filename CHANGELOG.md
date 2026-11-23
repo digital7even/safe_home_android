@@ -8,6 +8,8 @@ Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Ass
 - **Warnton bei Alarm:** Ausgewählte Alarme erscheinen im Vollbild mit lautem Warnton in Schleife – auch wenn das Telefon stumm oder auf Vibration gestellt ist. Der Ton läuft über den Audiokanal „Wecker“, bis du ihn ausschaltest, der Alarm endet oder nach 10 Minuten.
 - **Selbst festlegen, was dazu zählt:** Einbruch-Alarm (auch Panikalarm), Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen (z. B. Wasser, Rauch) und kritische Push-Nachrichten von Safe Home.
 - **Stumm-Modus und „Nicht stören“ übergehen:** Die Lautstärke wird für die Dauer des Alarms auf Maximum gestellt und danach zurückgesetzt. Mit der einmaligen Freigabe „Zugriff auf Nicht stören“ kommt der Alarm auch bei „Nicht stören“ durch.
+- **Nur in bestimmten Modi:** z. B. nur bei *Unterwegs*, nur bei *Nacht* oder bei beiden – maßgeblich ist der Modus, der beim Alarm scharf war.
+- **Zeitraum:** immer, eigene Zeit (von–bis, auch über Mitternacht) oder **wie das Sirenen-Zeitfenster von Safe Home** (braucht Safe Home ab 1.24.0). Außerhalb davon erscheint der Alarm wie gewohnt als Vollbild-Meldung, ohne Warnton im Stumm-Modus.
 - **Warnton aus** – als Taste in der Alarm-Meldung und groß in der App. Der Alarm selbst bleibt dabei bestehen.
 - **Vibrieren** zusätzlich zum Ton (abschaltbar) und **Warnton testen** in den Einstellungen.
 

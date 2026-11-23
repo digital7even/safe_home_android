@@ -313,6 +313,79 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                             Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
                         }
                     }
+                    // Nur in bestimmten Modi
+                    var modes by remember { mutableStateOf(g.prefs.loudModes) }
+                    Text(stringResource(R.string.loud_modes), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        for ((m, label) in listOf("disarmed" to R.string.mode_home, "away" to R.string.mode_away, "night" to R.string.mode_night)) {
+                            val on = m in modes
+                            Row(
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f).clickable {
+                                    modes = if (on) modes - m else modes + m
+                                    g.prefs.loudModes = modes
+                                },
+                            ) {
+                                androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
+                                    modes = if (on) modes - m else modes + m
+                                    g.prefs.loudModes = modes
+                                })
+                                Text(stringResource(label), color = SH.text, fontSize = 14.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.loud_modes_hint), color = SH.muted, fontSize = 11.sp)
+
+                    // Zeitraum
+                    var time by remember { mutableStateOf(g.prefs.loudTime) }
+                    var from by remember { mutableStateOf(g.prefs.loudFrom) }
+                    var to by remember { mutableStateOf(g.prefs.loudTo) }
+                    Text(stringResource(R.string.loud_time), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                    val win = state.selected?.sirenWindow
+                    for ((k, label) in listOf("always" to R.string.loud_time_always, "custom" to R.string.loud_time_custom, "siren" to R.string.loud_time_siren)) {
+                        Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                time = k
+                                g.prefs.loudTime = k
+                            },
+                        ) {
+                            androidx.compose.material3.RadioButton(selected = time == k, onClick = {
+                                time = k
+                                g.prefs.loudTime = k
+                            })
+                            Column {
+                                Text(stringResource(label), color = SH.text, fontSize = 14.sp)
+                                if (k == "siren") {
+                                    Text(
+                                        when {
+                                            win == null -> stringResource(R.string.loud_time_siren_unknown)
+                                            !win.first -> stringResource(R.string.loud_time_siren_off)
+                                            else -> stringResource(R.string.loud_time_siren_now, win.second, win.third)
+                                        },
+                                        color = SH.muted,
+                                        fontSize = 11.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (time == "custom") {
+                        fun pick(cur: String, set: (String) -> Unit) {
+                            val (h, m) = cur.split(":").map { it.toIntOrNull() ?: 0 }
+                            android.app.TimePickerDialog(ctx, { _, hh, mm -> set("%02d:%02d".format(hh, mm)) }, h, m, true).show()
+                        }
+                        Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { pick(from) { from = it; g.prefs.loudFrom = it } }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                                Text(stringResource(R.string.loud_from, from), color = SH.text)
+                            }
+                            OutlinedButton(onClick = { pick(to) { to = it; g.prefs.loudTo = it } }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                                Text(stringResource(R.string.loud_to, to), color = SH.text)
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.loud_outside_hint), color = SH.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+
                     Spacer(Modifier.height(8.dp))
                     OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.loud_override), stringResource(R.string.loud_override_text), override) { on ->
                         override = on

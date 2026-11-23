@@ -54,6 +54,8 @@ data class Alarm(
     /** Modus, in dem die Anlage zuletzt scharf war (auch während Eingangsverzögerung/Alarm). */
     val mode: String? = null,
     val autoArmPending: Boolean = false,
+    /** Zeitfenster für den akustischen Alarm aus Safe Home (aktiv, von, bis – „HH:MM“), ab Safe Home 1.24.0. */
+    val sirenWindow: Triple<Boolean, String, String>? = null,
 ) {
     /** PIN fürs Entschärfen nötig? */
     val codeRequired: Boolean get() = codeFormat != null
@@ -159,6 +161,7 @@ object AlarmParser {
             events = events,
             mode = a.optString("mode").takeIf { it.isNotEmpty() && it != "null" },
             autoArmPending = a.optBoolean("auto_arm_pending", false),
+            sirenWindow = a.optJSONObject("siren_window")?.let { Triple(it.optBoolean("enabled"), it.optString("start", "00:00"), it.optString("end", "00:00")) },
         )
     }
 

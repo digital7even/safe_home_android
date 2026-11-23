@@ -292,7 +292,7 @@ object AlarmNotifier {
         if (newHousehold.isNotEmpty()) synchronized(acked) { acked.remove(AlarmSound.T_HOUSEHOLD) }
 
         val loudNew = nowR.filter { r ->
-            AlarmSound.wanted(ctx, r) && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty())) && synchronized(acked) { r !in acked }
+            AlarmSound.wanted(ctx, r, now) && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty())) && synchronized(acked) { r !in acked }
         }
         when {
             loudNew.isNotEmpty() -> {
@@ -303,7 +303,7 @@ object AlarmNotifier {
             now.isAlarm && before?.isAlarm != true -> Notifications.showAlarm(ctx, now)
         }
         // Alles vorbei -> Meldung und Ton weg
-        val loudActive = nowR.any { AlarmSound.wanted(ctx, it) }
+        val loudActive = nowR.any { AlarmSound.wanted(ctx, it, now) }
         if (!now.isAlarm && !loudActive && (before?.isAlarm == true || beforeR.isNotEmpty())) Notifications.cancelAlarm(ctx)
     }
 

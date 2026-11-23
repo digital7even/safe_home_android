@@ -107,6 +107,24 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("loud_override", true)
         set(v) = sp.edit().putBoolean("loud_override", v).apply()
 
+    /** Nur in diesen Modi (disarmed = Zuhause, away, night). */
+    var loudModes: Set<String>
+        get() = sp.getStringSet("loud_modes", null) ?: setOf("disarmed", "away", "night")
+        set(v) = sp.edit().putStringSet("loud_modes", v).apply()
+
+    /** Zeitraum: always = immer, custom = eigene Zeit, siren = wie das Sirenen-Zeitfenster von Safe Home. */
+    var loudTime: String
+        get() = sp.getString("loud_time", "always") ?: "always"
+        set(v) = sp.edit().putString("loud_time", v).apply()
+
+    var loudFrom: String
+        get() = sp.getString("loud_from", "22:00") ?: "22:00"
+        set(v) = sp.edit().putString("loud_from", v).apply()
+
+    var loudTo: String
+        get() = sp.getString("loud_to", "07:00") ?: "07:00"
+        set(v) = sp.edit().putString("loud_to", v).apply()
+
     var loudVibrate: Boolean
         get() = sp.getBoolean("loud_vibrate", true)
         set(v) = sp.edit().putBoolean("loud_vibrate", v).apply()

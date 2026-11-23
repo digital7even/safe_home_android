@@ -196,4 +196,16 @@
     <string name="hint_dnd">Damit der Alarm auch bei „Nicht stören“ durchkommt, braucht die App einmalig den Zugriff auf „Nicht stören“.</string>
     <string name="loud_test">Warnton testen (5 s)</string>
     <string name="loud_needs_push">Der Warnton braucht die Alarm-Benachrichtigungen (Dauerverbindung).</string>
+    <string name="loud_modes">Nur in diesen Modi</string>
+    <string name="loud_modes_hint">Maßgeblich ist der Modus, der beim Alarm scharf war.</string>
+    <string name="loud_time">Zeitraum</string>
+    <string name="loud_time_always">Immer</string>
+    <string name="loud_time_custom">Eigene Zeit</string>
+    <string name="loud_time_siren">Wie das Sirenen-Zeitfenster von Safe Home</string>
+    <string name="loud_time_siren_now">Aktuell %1$s – %2$s Uhr</string>
+    <string name="loud_time_siren_off">In Safe Home ist kein Zeitfenster eingestellt – also immer</string>
+    <string name="loud_time_siren_unknown">Braucht Safe Home ab 1.24.0 – bis dahin immer</string>
+    <string name="loud_from">von %s</string>
+    <string name="loud_to">bis %s</string>
+    <string name="loud_outside_hint">Außerhalb von Modus und Zeitraum erscheint der Alarm wie gewohnt als Vollbild-Meldung – ohne Warnton im Stumm-Modus.</string>
 </resources>

@@ -51,7 +51,7 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
 - **Alarm im Vollbild**, auch auf dem Sperrbildschirm – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
-- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Auf Wunsch mit voller Lautstärke und auch bei „Nicht stören“.
+- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“.
 - **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
 - **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
 
@@ -64,7 +64,7 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 ## Voraussetzungen
 
 - **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
-- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.23.0
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.24.0
 - ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
 - ein Android-Handy ab **Android 8**
 

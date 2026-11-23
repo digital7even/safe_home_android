@@ -65,12 +65,15 @@ jobs:
           APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
           $APKSIGNER verify --print-certs out/*.apk | grep -E "SHA-256|DN"
 
-      - uses: actions/upload-artifact@v4
+      # Nur zusätzlich – die APK hängt am Release. Ist der Speicher für Artefakte voll, geht es trotzdem weiter.
+      - continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: SafeHome-${{ env.APP_VERSION }}
           path: out/*.apk
 
       # Versionshinweise für dieses Release aus CHANGELOG.md (Abschnitt der aktuellen Version)
+          retention-days: 3
       - name: Release notes
         run: |
           python3 - <<'PY'

@@ -51,10 +51,42 @@ object AlarmSound {
     private var savedFilter: Int? = null
     private var timeout: Job? = null
 
-    /** Darf der Warnton für diese Kategorie spielen? */
-    fun wanted(ctx: Context, type: String): Boolean {
+    /**
+     * Darf der Warnton für diese Art spielen? Prüft Art, Modus der Alarmanlage und Zeitraum.
+     * @param alarm aktueller Zustand (für Modus und Sirenen-Zeitfenster); null = nur Art und eigene Zeit prüfen
+     */
+    fun wanted(ctx: Context, type: String, alarm: de.digital7even.safehome.data.Alarm? = ctx.graph.repo.state.value.selected): Boolean {
         val p = ctx.graph.prefs
-        return p.loudEnabled && type in p.loudTypes
+        if (!p.loudEnabled || type !in p.loudTypes) return false
+        // Modus: bei Alarm/Eingangsverzögerung der Modus, der scharf war – sonst der aktuelle
+        val mode = alarm?.let { a -> a.mode ?: if (a.state == "armed_away") "away" else if (a.state == "armed_night") "night" else "disarmed" }
+        val m = when (mode) {
+            "away", "armed_away" -> "away"
+            "night", "armed_night" -> "night"
+            null -> null
+            else -> "disarmed"
+        }
+        if (m != null && m !in p.loudModes) return false
+        return when (p.loudTime) {
+            "custom" -> inWindow(p.loudFrom, p.loudTo)
+            "siren" -> alarm?.sirenWindow?.let { (on, from, to) -> !on || inWindow(from, to) } ?: true
+            else -> true
+        }
+    }
+
+    /** Liegt die aktuelle Uhrzeit im Fenster „von–bis“ (auch über Mitternacht)? Gleiche Zeiten = immer. */
+    fun inWindow(from: String, to: String, now: java.time.LocalTime = java.time.LocalTime.now()): Boolean {
+        val f = parse(from) ?: return true
+        val t = parse(to) ?: return true
+        if (f == t) return true
+        return if (f < t) !now.isBefore(f) && now.isBefore(t) else !now.isBefore(f) || now.isBefore(t)
+    }
+
+    private fun parse(s: String): java.time.LocalTime? = try {
+        val (h, m) = s.trim().split(":").map { it.toInt() }
+        java.time.LocalTime.of(h, m)
+    } catch (_: Exception) {
+        null
     }
 
     fun hasDndAccess(ctx: Context): Boolean =
