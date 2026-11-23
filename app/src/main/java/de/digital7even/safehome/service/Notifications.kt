@@ -25,6 +25,9 @@ object Notifications {
     const val CH_ALARM = "alarm"
     const val CH_MESSAGES = "messages"
     const val CH_SERVICE = "connection"
+    /** Alarm mit eigenem Warnton (der Ton kommt von AlarmSound, der Kanal selbst ist still). */
+    const val CH_LOUD = "alarm_loud"
+    const val CH_LOUD_DND = "alarm_loud_dnd"
     const val ID_SERVICE = 1
     const val ID_ALARM = 2
 
@@ -47,7 +50,62 @@ object Notifications {
             description = ctx.getString(R.string.ch_service_desc)
             setShowBadge(false)
         }
-        nm.createNotificationChannels(listOf(alarm, messages, service))
+        val loud = NotificationChannel(CH_LOUD, ctx.getString(R.string.ch_loud), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.ch_loud_desc)
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannels(listOf(alarm, messages, service, loud))
+        ensureDndChannel(ctx)
+    }
+
+    /** Mit „Zugriff auf Nicht stören“: eigener Kanal, der „Nicht stören“ übergeht (geht nur beim Anlegen). */
+    fun ensureDndChannel(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted || nm.getNotificationChannel(CH_LOUD_DND) != null) return
+        val ch = NotificationChannel(CH_LOUD_DND, ctx.getString(R.string.ch_loud), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.ch_loud_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setBypassDnd(true)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+        try { nm.createNotificationChannel(ch) } catch (_: Exception) {}
+    }
+
+    private fun loudChannel(ctx: Context): String {
+        ensureDndChannel(ctx)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        return if (nm.getNotificationChannel(CH_LOUD_DND) != null) CH_LOUD_DND else CH_LOUD
+    }
+
+    /** Taste „Warnton aus“ in der Alarm-Meldung. */
+    private fun stopSoundIntent(ctx: Context): PendingIntent = PendingIntent.getBroadcast(
+        ctx, 12, Intent(ctx, SoundStopReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /**
+     * Alarm im Vollbild mit Warnton – auch im Stumm-Modus (Audiokanal „Wecker“).
+     * Die Meldung bleibt stehen, bis der Alarm endet; „Warnton aus“ schaltet nur den Ton ab.
+     */
+    fun showLoud(ctx: Context, title: String, text: String) {
+        val b = NotificationCompat.Builder(ctx, loudChannel(ctx))
+            .setSmallIcon(R.drawable.ic_stat_safehome)
+            .setColor(0xFFEF2945.toInt())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setSilent(true)
+            .setContentIntent(openAppIntent(ctx, true))
+            .setFullScreenIntent(openAppIntent(ctx, true), true)
+            .addAction(0, ctx.getString(R.string.loud_stop), stopSoundIntent(ctx))
+        post(ctx, null, ID_ALARM, b)
+        AlarmSound.start(ctx)
     }
 
     fun openAppIntent(ctx: Context, alarm: Boolean = false): PendingIntent {
@@ -92,9 +150,14 @@ object Notifications {
             .setPriority(if (critical) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
             .setCategory(if (critical) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        val loud = critical && AlarmSound.wanted(ctx, AlarmSound.T_CRITICAL)
         if (critical) {
             b.setFullScreenIntent(openAppIntent(ctx, true), true)
             b.setColor(0xFFEF2945.toInt())
+        }
+        if (loud) {
+            b.setChannelId(loudChannel(ctx)).setSilent(true)
+            b.addAction(0, ctx.getString(R.string.loud_stop), stopSoundIntent(ctx))
         }
         // Tasten (z. B. „Sirene stumm“, „Entschärfen“ von Safe Home)
         data.optJSONArray("actions")?.let { arr ->
@@ -108,6 +171,7 @@ object Notifications {
         val notifId = if (critical) ID_ALARM else 0
         val notifTag = if (critical) null else tag ?: "msg_${System.currentTimeMillis()}"
         post(ctx, notifTag, notifId, b)
+        if (loud) AlarmSound.start(ctx)
         // Kamerabild nachladen (über die Anmeldung der App)
         val image = data.optString("image").takeIf { it.isNotEmpty() }
         if (image != null) {
@@ -166,7 +230,10 @@ object Notifications {
         post(ctx, null, ID_ALARM, b)
     }
 
-    fun cancelAlarm(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_ALARM)
+    fun cancelAlarm(ctx: Context) {
+        NotificationManagerCompat.from(ctx).cancel(ID_ALARM)
+        AlarmSound.stop(ctx)
+    }
 
     fun serviceNotification(ctx: Context, push: Boolean = true): android.app.Notification =
         NotificationCompat.Builder(ctx, CH_SERVICE)
@@ -181,12 +248,86 @@ object Notifications {
             .build()
 }
 
-/** Meldet einen Alarm einmalig, sobald er beginnt – und räumt beim Entschärfen auf. */
+/**
+ * Meldet Alarme aus dem Live-Zustand (läuft mit der Dauerverbindung):
+ * - Einbruch-Alarm und Alarm in einem Teilbereich immer als Vollbild-Meldung
+ * - mit Warnton (auch im Stumm-Modus) für die in den Einstellungen gewählten Arten:
+ *   Alarm, Teilbereich, Eingangsverzögerung, Haushalts-Meldung
+ * Endet der Alarm, verschwinden Meldung und Ton.
+ */
 object AlarmNotifier {
+    /** Arten, für die der Ton schon ausgeschaltet wurde – bis sie enden, kein neuer Ton. */
+    private val acked = mutableSetOf<String>()
+    private var lastHousehold: Set<String> = emptySet()
+
+    private fun reasons(a: Alarm?): Set<String> {
+        if (a == null) return emptySet()
+        return buildSet {
+            if (a.state == "triggered") add(AlarmSound.T_ALARM)
+            if (a.anyZoneAlarm) add(AlarmSound.T_ZONE)
+            if (a.state == "pending" || a.zones.any { it.state == "pending" }) add(AlarmSound.T_PENDING)
+            if (a.household.isNotEmpty()) add(AlarmSound.T_HOUSEHOLD)
+        }
+    }
+
+    /** „Warnton aus“: aktuelle Arten als erledigt merken. */
+    fun acknowledge() {
+        synchronized(acked) { acked.addAll(current) }
+    }
+
+    @Volatile
+    private var current: Set<String> = emptySet()
+
     fun onAlarmChanged(ctx: Context, now: Alarm, before: Alarm?) {
         val g = ctx.graph
         if (!g.prefs.pushEnabled) return
-        if (now.isAlarm && before?.isAlarm != true) Notifications.showAlarm(ctx, now)
-        if (!now.isAlarm && before?.isAlarm == true) Notifications.cancelAlarm(ctx)
+        val nowR = reasons(now)
+        // Beim Start der App bestehende Haushalts-Meldungen nicht erneut als Alarm melden
+        val beforeR = if (before == null) nowR.intersect(setOf(AlarmSound.T_HOUSEHOLD)) else reasons(before)
+        current = nowR
+        synchronized(acked) { acked.retainAll(nowR) }
+        // Neue Haushalts-Meldung (weiterer Sensor) zählt als neuer Alarm
+        val newHousehold = if (before == null) emptySet() else now.household.toSet() - lastHousehold
+        lastHousehold = now.household.toSet()
+        if (newHousehold.isNotEmpty()) synchronized(acked) { acked.remove(AlarmSound.T_HOUSEHOLD) }
+
+        val loudNew = nowR.filter { r ->
+            AlarmSound.wanted(ctx, r) && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty())) && synchronized(acked) { r !in acked }
+        }
+        when {
+            loudNew.isNotEmpty() -> {
+                val (title, text) = describe(ctx, now, loudNew.first())
+                Notifications.showLoud(ctx, title, text)
+            }
+            // Alarm ohne gewählten Warnton: wie bisher Vollbild mit normalem Alarmton
+            now.isAlarm && before?.isAlarm != true -> Notifications.showAlarm(ctx, now)
+        }
+        // Alles vorbei -> Meldung und Ton weg
+        val loudActive = nowR.any { AlarmSound.wanted(ctx, it) }
+        if (!now.isAlarm && !loudActive && (before?.isAlarm == true || beforeR.isNotEmpty())) Notifications.cancelAlarm(ctx)
+    }
+
+    private fun describe(ctx: Context, a: Alarm, r: String): Pair<String, String> {
+        val title = ctx.getString(R.string.alarm_title, a.name)
+        return when (r) {
+            AlarmSound.T_ZONE -> {
+                val z = a.zones.firstOrNull { it.state == "triggered" }
+                title to (z?.let { "${it.name}: ${it.cause ?: ctx.getString(R.string.alarm_intrusion)}" } ?: ctx.getString(R.string.alarm_intrusion))
+            }
+            AlarmSound.T_PENDING -> {
+                val z = a.zones.firstOrNull { it.state == "pending" }
+                ctx.getString(R.string.st_pending) to (if (a.state == "pending") a.cause ?: ctx.getString(R.string.st_pending_sub) else "${z?.name}: ${z?.cause ?: ""}")
+            }
+            AlarmSound.T_HOUSEHOLD -> ctx.getString(R.string.loud_household_title) to a.household.joinToString(", ")
+            else -> title to (a.cause ?: ctx.getString(R.string.alarm_intrusion))
+        }
+    }
+}
+
+/** Taste „Warnton aus“: nur den Ton abschalten – der Alarm selbst bleibt bestehen. */
+class SoundStopReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        AlarmNotifier.acknowledge()
+        AlarmSound.stop(context)
     }
 }

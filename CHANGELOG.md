@@ -2,7 +2,16 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.9.0 – Widgets live
+## 0.10.0 – Warnton im Vollbild, auch im Stumm-Modus
+
+### Neu
+- **Warnton bei Alarm:** Ausgewählte Alarme erscheinen im Vollbild mit lautem Warnton in Schleife – auch wenn das Telefon stumm oder auf Vibration gestellt ist. Der Ton läuft über den Audiokanal „Wecker“, bis du ihn ausschaltest, der Alarm endet oder nach 10 Minuten.
+- **Selbst festlegen, was dazu zählt:** Einbruch-Alarm (auch Panikalarm), Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen (z. B. Wasser, Rauch) und kritische Push-Nachrichten von Safe Home.
+- **Stumm-Modus und „Nicht stören“ übergehen:** Die Lautstärke wird für die Dauer des Alarms auf Maximum gestellt und danach zurückgesetzt. Mit der einmaligen Freigabe „Zugriff auf Nicht stören“ kommt der Alarm auch bei „Nicht stören“ durch.
+- **Warnton aus** – als Taste in der Alarm-Meldung und groß in der App. Der Alarm selbst bleibt dabei bestehen.
+- **Vibrieren** zusätzlich zum Ton (abschaltbar) und **Warnton testen** in den Einstellungen.
+
+ – Widgets live
 
 ### Verbessert
 - **Widgets zeigen Änderungen sofort.** Solange der Bildschirm an ist, hält die App die Verbindung zu Home Assistant offen – jede Änderung erscheint direkt im Widget, zusätzlich wird alle 10 Sekunden nachgeladen.

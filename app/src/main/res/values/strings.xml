@@ -178,4 +178,23 @@
     <string name="opt_widget_live">Keep widgets live</string>
     <string name="opt_widget_live_text">While the screen is on, widgets show every change immediately and refresh every 10 seconds – right away when the screen turns on. With the screen off, the connection rests.</string>
     <string name="service_text_widgets">Keeping the widgets up to date</string>
+    <string name="ch_loud">Alarm with siren tone</string>
+    <string name="ch_loud_desc">Full-screen alarms – the tone uses the alarm clock channel and is audible even in silent mode.</string>
+    <string name="loud_stop">Stop tone</string>
+    <string name="loud_household_title">Household alarm</string>
+    <string name="loud_title">Full-screen alarm tone</string>
+    <string name="loud_enable">Alarm tone</string>
+    <string name="loud_enable_text">Selected alarms appear in full screen with a loud tone until you stop it – even when the phone is silent.</string>
+    <string name="loud_types">These alarms count</string>
+    <string name="loud_t_alarm">Intrusion alarm (incl. panic)</string>
+    <string name="loud_t_zone">Alarm in a partition</string>
+    <string name="loud_t_pending">Entry delay (please disarm)</string>
+    <string name="loud_t_household">Household alerts (e.g. water, smoke)</string>
+    <string name="loud_t_critical">Critical push messages from Safe Home</string>
+    <string name="loud_override">Override silent mode and Do Not Disturb</string>
+    <string name="loud_override_text">Volume at maximum for the duration of the alarm, restored afterwards.</string>
+    <string name="loud_vibrate">Vibrate</string>
+    <string name="hint_dnd">To get through Do Not Disturb, the app needs Do Not Disturb access once.</string>
+    <string name="loud_test">Test tone (5 s)</string>
+    <string name="loud_needs_push">The alarm tone needs alarm notifications (persistent connection).</string>
 </resources>

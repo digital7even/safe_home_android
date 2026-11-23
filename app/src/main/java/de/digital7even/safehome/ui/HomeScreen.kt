@@ -206,6 +206,22 @@ fun HomeScreen(onSettings: () -> Unit) {
                 IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings), tint = SH.text) }
             }
 
+            // Warnton läuft: große Taste zum Abschalten (Alarm selbst bleibt bestehen)
+            val soundOn by de.digital7even.safehome.service.AlarmSound.playing.collectAsState()
+            if (soundOn) {
+                Button(
+                    onClick = {
+                        de.digital7even.safehome.service.AlarmNotifier.acknowledge()
+                        de.digital7even.safehome.service.AlarmSound.stop(ctx)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = SH.alarm),
+                ) {
+                    Text(stringResource(R.string.loud_stop), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                }
+            }
+
             when {
                 alarm == null && !state.loaded -> Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = SH.accent)

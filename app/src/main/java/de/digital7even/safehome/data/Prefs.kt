@@ -92,6 +92,25 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("push_enabled", false)
         set(v) = sp.edit().putBoolean("push_enabled", v).apply()
 
+    /** Warnton im Vollbild für ausgewählte Alarme (auch im Stumm-Modus). */
+    var loudEnabled: Boolean
+        get() = sp.getBoolean("loud_enabled", true)
+        set(v) = sp.edit().putBoolean("loud_enabled", v).apply()
+
+    /** Welche Alarme den Warnton auslösen (siehe AlarmSound.T_*). */
+    var loudTypes: Set<String>
+        get() = sp.getStringSet("loud_types", null) ?: de.digital7even.safehome.service.AlarmSound.DEFAULT_TYPES
+        set(v) = sp.edit().putStringSet("loud_types", v).apply()
+
+    /** Lautstärke auf Maximum und „Nicht stören“ für die Dauer des Alarms aufheben. */
+    var loudOverrideSilent: Boolean
+        get() = sp.getBoolean("loud_override", true)
+        set(v) = sp.edit().putBoolean("loud_override", v).apply()
+
+    var loudVibrate: Boolean
+        get() = sp.getBoolean("loud_vibrate", true)
+        set(v) = sp.edit().putBoolean("loud_vibrate", v).apply()
+
     /** Widgets live halten: Verbindung, solange der Bildschirm an ist (nur wenn Widgets auf dem Startbildschirm liegen). */
     var widgetLive: Boolean
         get() = sp.getBoolean("widget_live", true)

@@ -276,6 +276,73 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                 }
             }
 
+            // ------------------------------------------------------------ Warnton im Vollbild (auch im Stumm-Modus)
+            ShCard(title = stringResource(R.string.loud_title)) {
+                var loud by remember { mutableStateOf(g.prefs.loudEnabled) }
+                var types by remember { mutableStateOf(g.prefs.loudTypes) }
+                var override by remember { mutableStateOf(g.prefs.loudOverrideSilent) }
+                var vibrate by remember { mutableStateOf(g.prefs.loudVibrate) }
+                val playing by de.digital7even.safehome.service.AlarmSound.playing.collectAsState()
+                OptionRow(Icons.Rounded.Warning, stringResource(R.string.loud_enable), stringResource(R.string.loud_enable_text), loud) { on ->
+                    loud = on
+                    g.prefs.loudEnabled = on
+                }
+                if (loud) {
+                    if (!push) Text(stringResource(R.string.loud_needs_push), color = SH.pending, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                    Text(stringResource(R.string.loud_types), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                    val labels = mapOf(
+                        de.digital7even.safehome.service.AlarmSound.T_ALARM to R.string.loud_t_alarm,
+                        de.digital7even.safehome.service.AlarmSound.T_ZONE to R.string.loud_t_zone,
+                        de.digital7even.safehome.service.AlarmSound.T_PENDING to R.string.loud_t_pending,
+                        de.digital7even.safehome.service.AlarmSound.T_HOUSEHOLD to R.string.loud_t_household,
+                        de.digital7even.safehome.service.AlarmSound.T_CRITICAL to R.string.loud_t_critical,
+                    )
+                    for (t in de.digital7even.safehome.service.AlarmSound.ALL_TYPES) {
+                        val on = t in types
+                        Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                types = if (on) types - t else types + t
+                                g.prefs.loudTypes = types
+                            },
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
+                                types = if (on) types - t else types + t
+                                g.prefs.loudTypes = types
+                            })
+                            Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.loud_override), stringResource(R.string.loud_override_text), override) { on ->
+                        override = on
+                        g.prefs.loudOverrideSilent = on
+                    }
+                    val dndTick = refresh
+                    if (override && dndTick >= 0 && !de.digital7even.safehome.service.AlarmSound.hasDndAccess(ctx)) {
+                        Hint(stringResource(R.string.hint_dnd), stringResource(R.string.grant)) {
+                            ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OptionRow(Icons.Rounded.Security, stringResource(R.string.loud_vibrate), "", vibrate) { on ->
+                        vibrate = on
+                        g.prefs.loudVibrate = on
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            if (playing) de.digital7even.safehome.service.AlarmSound.stop(ctx)
+                            else de.digital7even.safehome.service.AlarmSound.start(ctx, test = true)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(stringResource(if (playing) R.string.loud_stop else R.string.loud_test), color = SH.text)
+                    }
+                }
+            }
+
             // ------------------------------------------------------------ Abmelden
             OutlinedButton(onClick = { confirmLogout = true }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
                 Icon(Icons.Rounded.PowerSettingsNew, null, tint = SH.alarm)

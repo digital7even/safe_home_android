@@ -16,7 +16,7 @@ Die native App zur Home-Assistant-Integration <a href="https://github.com/digita
 
 - 🛡️ **Alarmanlage bedienen** – Zuhause, Unterwegs, Nacht, Teilbereiche, Sirene stumm, Sofort scharf und Panikalarm
 - 📱 **Widgets** für den Startbildschirm – aufgebaut wie die Dashboard-Karten, alles direkt im Widget bedienbar
-- 🚨 **Alarm im Vollbild** – sofort, auch auf dem Sperrbildschirm, ohne Google-Dienste
+- 🚨 **Alarm im Vollbild mit Warnton** – sofort, auch auf dem Sperrbildschirm und im Stumm-Modus, ohne Google-Dienste
 - 📍 **Anwesenheit** – die App ist Device Tracker für Home Assistant
 - 🔒 **Keine Cloud, kein Tracking** – die App spricht nur mit deinem eigenen Home Assistant
 
@@ -50,7 +50,8 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
-- **Alarm im Vollbild**, auch auf dem Sperrbildschirm, mit Alarmton – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
+- **Alarm im Vollbild**, auch auf dem Sperrbildschirm – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
+- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Auf Wunsch mit voller Lautstärke und auch bei „Nicht stören“.
 - **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
 - **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
 
@@ -99,6 +100,7 @@ Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den 
 | Internet | Verbindung zu deinem Home Assistant |
 | Benachrichtigungen | Alarme und Push-Nachrichten |
 | Vollbild-Benachrichtigung | Alarm über dem Sperrbildschirm |
+| Zugriff auf „Nicht stören“ (optional) | Warnton auch bei „Nicht stören“ – nur für die Dauer des Alarms |
 | Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort senden* an ist |
 | Dienst im Vordergrund | Verbindung für Alarm-Benachrichtigungen und Widgets – nur, wenn eingeschaltet |
 | Start nach dem Hochfahren | Alarm-Benachrichtigungen, Widgets und Anwesenheit nach einem Neustart fortsetzen |

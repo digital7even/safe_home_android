@@ -177,4 +177,23 @@
     <string name="opt_widget_live">Widgets live aktualisieren</string>
     <string name="opt_widget_live_text">Solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach – beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung.</string>
     <string name="service_text_widgets">Hält die Widgets aktuell</string>
+    <string name="ch_loud">Alarm mit Warnton</string>
+    <string name="ch_loud_desc">Alarme im Vollbild – der Warnton kommt über den Kanal „Wecker“ und ist auch im Stumm-Modus hörbar.</string>
+    <string name="loud_stop">Warnton aus</string>
+    <string name="loud_household_title">Haushalts-Alarm</string>
+    <string name="loud_title">Warnton im Vollbild</string>
+    <string name="loud_enable">Warnton bei Alarm</string>
+    <string name="loud_enable_text">Ausgewählte Alarme erscheinen im Vollbild mit lautem Warnton, bis du ihn ausschaltest – auch wenn das Telefon stumm ist.</string>
+    <string name="loud_types">Diese Alarme zählen dazu</string>
+    <string name="loud_t_alarm">Einbruch-Alarm (auch Panikalarm)</string>
+    <string name="loud_t_zone">Alarm in einem Teilbereich</string>
+    <string name="loud_t_pending">Eingangsverzögerung (Bitte entschärfen)</string>
+    <string name="loud_t_household">Haushalts-Meldungen (z. B. Wasser, Rauch)</string>
+    <string name="loud_t_critical">Kritische Push-Nachrichten von Safe Home</string>
+    <string name="loud_override">Stumm-Modus und „Nicht stören“ übergehen</string>
+    <string name="loud_override_text">Lautstärke für die Dauer des Alarms auf Maximum, danach wie vorher.</string>
+    <string name="loud_vibrate">Vibrieren</string>
+    <string name="hint_dnd">Damit der Alarm auch bei „Nicht stören“ durchkommt, braucht die App einmalig den Zugriff auf „Nicht stören“.</string>
+    <string name="loud_test">Warnton testen (5 s)</string>
+    <string name="loud_needs_push">Der Warnton braucht die Alarm-Benachrichtigungen (Dauerverbindung).</string>
 </resources>

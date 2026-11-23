@@ -51,6 +51,7 @@ class Graph(val context: Context) {
     /** Abmelden: Hintergrunddienste stoppen, Schlüssel widerrufen, lokal alles löschen. */
     suspend fun logout() {
         ConnectionService.stop(context)
+        de.digital7even.safehome.service.AlarmSound.stop(context)
         LocationTracker.stop(context)
         socket.release()
         auth.revoke()
