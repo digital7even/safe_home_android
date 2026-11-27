@@ -64,7 +64,7 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 ## Voraussetzungen
 
 - **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
-- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.24.0
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.25.0
 - ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
 - ein Android-Handy ab **Android 8**
 

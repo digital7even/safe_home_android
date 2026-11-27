@@ -2,7 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.10.0 – Warnton im Vollbild, auch im Stumm-Modus
+## 0.11.0 – Richtige Namen statt Entitäts-IDs
+
+### Behoben
+- **Sensoren und Personen erscheinen mit ihrem Anzeigenamen** – so, wie in Safe Home und auf den Dashboard-Karten – statt mit der Entitäts-ID. Die App nutzt dafür die fertigen Namen, die Safe Home ab Version 1.25.0 mitliefert.
+- Konnte die App die Liste der Zustände beim Verbinden nicht vollständig laden (z. B. während Home Assistant noch startet), versucht sie es jetzt nach 5 Sekunden erneut.
+
+ – Warnton im Vollbild, auch im Stumm-Modus
 
 ### Neu
 - **Warnton bei Alarm:** Ausgewählte Alarme erscheinen im Vollbild mit lautem Warnton in Schleife – auch wenn das Telefon stumm oder auf Vibration gestellt ist. Der Ton läuft über den Audiokanal „Wecker“, bis du ihn ausschaltest, der Alarm endet oder nach 10 Minuten.

@@ -79,6 +79,14 @@ class AlarmRepository(
         } catch (e: Exception) {
             Log.w("SafeHome", "reload", e)
             _state.update { it.copy(error = e.message) }
+            // Liste der Zustände nicht vollständig erhalten (z. B. Home Assistant startet noch) – gleich nochmal versuchen,
+            // sonst fehlen Namen und es stünden nur Entitäts-IDs da
+            if (socket.status.value == HaSocket.Status.CONNECTED) {
+                scope.launch {
+                    kotlinx.coroutines.delay(5_000)
+                    if (socket.status.value == HaSocket.Status.CONNECTED) reload()
+                }
+            }
         }
     }
 

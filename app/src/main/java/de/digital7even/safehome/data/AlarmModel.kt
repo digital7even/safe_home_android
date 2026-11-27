@@ -77,9 +77,13 @@ object AlarmParser {
     fun parse(state: JSONObject, states: Map<String, JSONObject>): Alarm {
         val a = state.optJSONObject("attributes") ?: JSONObject()
         val aliases = a.optJSONObject("sensor_names")
+        // Fertige Anzeigenamen von Safe Home (ab 1.25.0) – unabhängig davon, welche Zustände die App kennt
+        val names = a.optJSONObject("entity_names")
         fun name(eid: String): String {
             aliases?.optString(eid)?.takeIf { it.isNotEmpty() }?.let { return it }
-            return states[eid]?.optJSONObject("attributes")?.optString("friendly_name")?.takeIf { it.isNotEmpty() } ?: eid
+            names?.optString(eid)?.takeIf { it.isNotEmpty() && it != eid }?.let { return it }
+            states[eid]?.optJSONObject("attributes")?.optString("friendly_name")?.takeIf { it.isNotEmpty() }?.let { return it }
+            return names?.optString(eid)?.takeIf { it.isNotEmpty() } ?: eid
         }
         fun toggle(eid: String?): Toggle? {
             if (eid.isNullOrEmpty() || eid == "null") return null
