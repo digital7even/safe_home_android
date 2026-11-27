@@ -774,7 +774,7 @@ object SafeHomeWidgets {
 
         // Ab 1×4: Sirene stumm, Sofort scharf, Teilbereiche
         if (bar == Bar.LG) {
-            val mute = isAlarm && s?.sirenActive == true
+            val mute = s?.sirenActive == true
             v.setViewVisibility(R.id.btn_mute, if (mute) View.VISIBLE else View.GONE)
             if (mute && s != null) v.setOnClickPendingIntent(R.id.btn_mute, action(ctx, id, 8, "silence", s.pinSilence, s.numeric, ctx.getString(R.string.silence), padFits = false))
             val skip = state == "arming" && s != null
@@ -955,7 +955,7 @@ object SafeHomeWidgets {
         v.setTextColor(R.id.sub, if (isAlarm) 0xFFFFE4E6.toInt() else 0xFF9FB1D9.toInt())
 
         // Sirene stumm (nur bei Alarm mit laufender Sirene) / Sofort scharf (während der Ausgangsverzögerung)
-        val mute = isAlarm && s?.sirenActive == true
+        val mute = s?.sirenActive == true
         v.setViewVisibility(R.id.btn_mute, if (mute) View.VISIBLE else View.GONE)
         if (mute && s != null) v.setOnClickPendingIntent(R.id.btn_mute, action(ctx, id, 8, "silence", s.pinSilence, s.numeric, ctx.getString(R.string.silence)))
         val skip = s?.state == "arming"
@@ -1031,6 +1031,11 @@ object SafeHomeWidgets {
         v.setTextViewText(R.id.sub, if (ring || s == null) sub else title)
         v.setTextColor(R.id.sub, if (isAlarm) 0xFFFFE4E6.toInt() else 0xFF9FB1D9.toInt())
         v.setImageViewResource(R.id.dot, dot(if (isAlarm) "alarm" else lk.tone))
+        // Sirene läuft (auch Teilbereich): Taste „Sirene stumm“ statt Punkt – der Alarm bleibt bestehen
+        val mute = s?.sirenActive == true
+        v.setViewVisibility(R.id.btn_mute, if (mute) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.dot, if (mute) View.GONE else View.VISIBLE)
+        if (mute && s != null) v.setOnClickPendingIntent(R.id.btn_mute, action(ctx, id, 7, "silence", s.pinSilence, s.numeric, ctx.getString(R.string.silence)))
 
         val count = listOf(cfg.status && s != null, cfg.persons && s?.persons?.isNotEmpty() == true, cfg.panic && s != null).count { it }
         // Status

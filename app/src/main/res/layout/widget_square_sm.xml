@@ -11,6 +11,9 @@
             </LinearLayout>
         </LinearLayout>
         <ImageView android:id="@+id/dot" android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/wdot_home" android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/btn_mute" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="6dp" android:background="@drawable/wmute" android:visibility="gone" android:contentDescription="@string/silence">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/ic_w_mute" android:tint="#FFFFD2D8" android:importantForAccessibility="no" />
+        </FrameLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/mid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:paddingStart="6dp" android:paddingEnd="6dp">
         <LinearLayout android:id="@+id/pan_status" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:visibility="gone">
