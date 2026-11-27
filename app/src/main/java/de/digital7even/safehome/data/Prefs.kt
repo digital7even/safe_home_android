@@ -135,6 +135,11 @@ class Prefs(context: Context) {
         get() = sp.getString("loud_to", "07:00") ?: "07:00"
         set(v) = sp.edit().putString("loud_to", v).apply()
 
+    /** Eigener Warnton (URI eines Wecktons vom Telefon) – null = Standard-Weckton. */
+    var loudSound: String?
+        get() = sp.getString("loud_sound", null)
+        set(v) = sp.edit().apply { if (v == null) remove("loud_sound") else putString("loud_sound", v) }.apply()
+
     var loudVibrate: Boolean
         get() = sp.getBoolean("loud_vibrate", true)
         set(v) = sp.edit().putBoolean("loud_vibrate", v).apply()

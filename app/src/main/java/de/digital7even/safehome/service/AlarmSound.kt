@@ -143,21 +143,28 @@ object AlarmSound {
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(app, RingtoneManager.TYPE_ALARM)
+        // Gewählter Weckton – sonst (oder wenn er nicht mehr da ist) der Standard-Weckton des Telefons
+        val default = RingtoneManager.getActualDefaultRingtoneUri(app, RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        try {
-            player = MediaPlayer().apply {
-                setAudioAttributes(attrs)
-                setDataSource(app, uri)
-                isLooping = true
-                prepare()
-                start()
+        val chosen = p.loudSound?.let { try { android.net.Uri.parse(it) } catch (_: Exception) { null } }
+        for (uri in listOfNotNull(chosen, default).distinct()) {
+            try {
+                player = MediaPlayer().apply {
+                    setAudioAttributes(attrs)
+                    setDataSource(app, uri)
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+                break
+            } catch (e: Exception) {
+                Log.w("SafeHome", "alarm sound $uri", e)
+                player?.release()
+                player = null
             }
-        } catch (e: Exception) {
-            Log.w("SafeHome", "alarm sound", e)
-            player?.release()
-            player = null
+        }
+        if (player == null) {
             // Kein Weckton verfügbar: Sirenenton des Systems
             try {
                 tone = ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME).apply {

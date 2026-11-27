@@ -213,4 +213,7 @@
     <string name="loud_zone_always">Always – no matter which mode the house is in</string>
     <string name="loud_zone_modes">Only in the selected modes of the main system</string>
     <string name="loud_zone_which">For these partitions:</string>
+    <string name="loud_sound">Alarm tone</string>
+    <string name="loud_sound_default">Phone\'s default alarm tone</string>
+    <string name="loud_sound_hint">Tap to choose one of your phone\'s alarm tones. If the chosen tone is no longer available, the default alarm tone plays.</string>
 </resources>

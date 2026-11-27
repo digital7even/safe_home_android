@@ -431,6 +431,55 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                             ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                         }
                     }
+                    // Eigener Warnton: Auswahl aus den Wecktönen des Telefons
+                    var sound by remember { mutableStateOf(g.prefs.loudSound) }
+                    val soundTitle = remember(sound) {
+                        if (sound == null) null
+                        else try {
+                            android.media.RingtoneManager.getRingtone(ctx, Uri.parse(sound))?.getTitle(ctx)
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                    val pickTone = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+                        if (res.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
+                        @Suppress("DEPRECATION")
+                        val picked: Uri? = res.data?.getParcelableExtra(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                        // „Standard“ gewählt (oder nichts) -> Standard-Weckton des Telefons
+                        val v = picked?.takeIf { it != Settings.System.DEFAULT_ALARM_ALERT_URI }?.toString()
+                        sound = v
+                        g.prefs.loudSound = v
+                    }
+                    Text(stringResource(R.string.loud_sound), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    OutlinedButton(
+                        onClick = {
+                            val i = Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, ctx.getString(R.string.loud_sound))
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Settings.System.DEFAULT_ALARM_ALERT_URI)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                .putExtra(
+                                    android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                                    sound?.let { Uri.parse(it) } ?: Settings.System.DEFAULT_ALARM_ALERT_URI,
+                                )
+                            try {
+                                pickTone.launch(i)
+                            } catch (_: Exception) {
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(
+                            soundTitle ?: stringResource(R.string.loud_sound_default),
+                            color = SH.text,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(stringResource(R.string.loud_sound_hint), color = SH.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+
                     Spacer(Modifier.height(8.dp))
                     OptionRow(Icons.Rounded.Security, stringResource(R.string.loud_vibrate), "", vibrate) { on ->
                         vibrate = on

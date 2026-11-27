@@ -212,4 +212,7 @@
     <string name="loud_zone_always">Immer – egal, in welchem Modus das Haus ist</string>
     <string name="loud_zone_modes">Nur in den gewählten Modi der Hauptanlage</string>
     <string name="loud_zone_which">Für diese Teilbereiche:</string>
+    <string name="loud_sound">Warnton</string>
+    <string name="loud_sound_default">Standard-Weckton des Telefons</string>
+    <string name="loud_sound_hint">Tippen, um einen der Wecktöne deines Telefons zu wählen. Ist der gewählte Ton nicht mehr vorhanden, spielt der Standard-Weckton.</string>
 </resources>

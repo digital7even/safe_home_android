@@ -2,12 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.11.0 – Richtige Namen, Warnton für Teilbereiche
+## 0.11.0 – Richtige Namen, eigener Warnton, Warnton für Teilbereiche
 
 ### Verbessert
 - **Warnton bei Alarm in einem Teilbereich** hängt nicht mehr vom Modus des Hauses ab: Standard ist jetzt **immer** – z. B. Einbruch in die Garage, während das Haus auf *Zuhause* steht. Wer möchte, stellt *nur in den gewählten Modi der Hauptanlage* ein.
 - **Einzelne Teilbereiche abwählbar**, z. B. Warnton für die Garage, aber nicht für das Gartenhaus.
 - **„Nur in diesen Modi“** gilt für Einbruch-Alarm und Eingangsverzögerung der Hauptanlage. Haushalts-Meldungen und kritische Push-Nachrichten kommen in jedem Modus.
+- **Eigener Warnton:** In den Einstellungen wählst du einen der Wecktöne deines Telefons als Warnton. Ist der gewählte Ton nicht mehr vorhanden, spielt der Standard-Weckton.
 - Die Modi stehen in den Einstellungen untereinander – „Unterwegs“ wird nicht mehr abgeschnitten.
 
 ### Behoben
