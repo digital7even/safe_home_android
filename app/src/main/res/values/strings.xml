@@ -198,7 +198,7 @@
     <string name="loud_test">Test tone (5 s)</string>
     <string name="loud_needs_push">The alarm tone needs alarm notifications (persistent connection).</string>
     <string name="loud_modes">Only in these modes</string>
-    <string name="loud_modes_hint">The mode that was armed when the alarm went off counts.</string>
+    <string name="loud_modes_hint">Applies to intrusion alarm and entry delay of the main system (the mode that was armed counts) – to partitions only if selected above. Household alerts and push messages come in every mode.</string>
     <string name="loud_time">Time</string>
     <string name="loud_time_always">Always</string>
     <string name="loud_time_custom">Custom time</string>
@@ -209,4 +209,8 @@
     <string name="loud_from">from %s</string>
     <string name="loud_to">to %s</string>
     <string name="loud_outside_hint">Outside these modes and times the alarm appears as a normal full-screen notification – without a tone in silent mode.</string>
+    <string name="loud_zone_title">Alarm in a partition</string>
+    <string name="loud_zone_always">Always – no matter which mode the house is in</string>
+    <string name="loud_zone_modes">Only in the selected modes of the main system</string>
+    <string name="loud_zone_which">For these partitions:</string>
 </resources>

@@ -313,25 +313,59 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit) {
                             Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
                         }
                     }
-                    // Nur in bestimmten Modi
-                    var modes by remember { mutableStateOf(g.prefs.loudModes) }
-                    Text(stringResource(R.string.loud_modes), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        for ((m, label) in listOf("disarmed" to R.string.mode_home, "away" to R.string.mode_away, "night" to R.string.mode_night)) {
-                            val on = m in modes
+                    // Teilbereiche: immer oder nur in den gewählten Modi – und einzelne Teilbereiche abwählbar
+                    if (de.digital7even.safehome.service.AlarmSound.T_ZONE in types) {
+                        var zoneMode by remember { mutableStateOf(g.prefs.loudZoneMode) }
+                        var zonesOff by remember { mutableStateOf(g.prefs.loudZonesOff) }
+                        Text(stringResource(R.string.loud_zone_title), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                        for ((k, label) in listOf("always" to R.string.loud_zone_always, "modes" to R.string.loud_zone_modes)) {
                             Row(
                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f).clickable {
-                                    modes = if (on) modes - m else modes + m
-                                    g.prefs.loudModes = modes
-                                },
+                                modifier = Modifier.fillMaxWidth().clickable { zoneMode = k; g.prefs.loudZoneMode = k },
                             ) {
-                                androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
-                                    modes = if (on) modes - m else modes + m
-                                    g.prefs.loudModes = modes
-                                })
-                                Text(stringResource(label), color = SH.text, fontSize = 14.sp, maxLines = 1)
+                                androidx.compose.material3.RadioButton(selected = zoneMode == k, onClick = { zoneMode = k; g.prefs.loudZoneMode = k })
+                                Text(stringResource(label), color = SH.text, fontSize = 14.sp)
                             }
+                        }
+                        val zones = state.selected?.zones.orEmpty()
+                        if (zones.isNotEmpty()) {
+                            Text(stringResource(R.string.loud_zone_which), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                            for (z in zones) {
+                                val on = z.id !in zonesOff
+                                Row(
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        zonesOff = if (on) zonesOff + z.id else zonesOff - z.id
+                                        g.prefs.loudZonesOff = zonesOff
+                                    },
+                                ) {
+                                    androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
+                                        zonesOff = if (on) zonesOff + z.id else zonesOff - z.id
+                                        g.prefs.loudZonesOff = zonesOff
+                                    })
+                                    Text(z.name, color = SH.text, fontSize = 14.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    // Nur in bestimmten Modi (untereinander, damit die Namen nicht abgeschnitten werden)
+                    var modes by remember { mutableStateOf(g.prefs.loudModes) }
+                    Text(stringResource(R.string.loud_modes), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                    for ((m, label) in listOf("disarmed" to R.string.mode_home, "away" to R.string.mode_away, "night" to R.string.mode_night)) {
+                        val on = m in modes
+                        Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                modes = if (on) modes - m else modes + m
+                                g.prefs.loudModes = modes
+                            },
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
+                                modes = if (on) modes - m else modes + m
+                                g.prefs.loudModes = modes
+                            })
+                            Text(stringResource(label), color = SH.text, fontSize = 14.sp)
                         }
                     }
                     Text(stringResource(R.string.loud_modes_hint), color = SH.muted, fontSize = 11.sp)

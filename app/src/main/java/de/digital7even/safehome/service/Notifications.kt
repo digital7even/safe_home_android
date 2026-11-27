@@ -311,7 +311,8 @@ object AlarmNotifier {
         val title = ctx.getString(R.string.alarm_title, a.name)
         return when (r) {
             AlarmSound.T_ZONE -> {
-                val z = a.zones.firstOrNull { it.state == "triggered" }
+                val off = ctx.graph.prefs.loudZonesOff
+                val z = a.zones.firstOrNull { it.state == "triggered" && it.id !in off } ?: a.zones.firstOrNull { it.state == "triggered" }
                 title to (z?.let { "${it.name}: ${it.cause ?: ctx.getString(R.string.alarm_intrusion)}" } ?: ctx.getString(R.string.alarm_intrusion))
             }
             AlarmSound.T_PENDING -> {

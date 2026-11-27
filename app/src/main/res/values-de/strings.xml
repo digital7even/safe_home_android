@@ -197,7 +197,7 @@
     <string name="loud_test">Warnton testen (5 s)</string>
     <string name="loud_needs_push">Der Warnton braucht die Alarm-Benachrichtigungen (Dauerverbindung).</string>
     <string name="loud_modes">Nur in diesen Modi</string>
-    <string name="loud_modes_hint">Maßgeblich ist der Modus, der beim Alarm scharf war.</string>
+    <string name="loud_modes_hint">Gilt für Einbruch-Alarm und Eingangsverzögerung der Hauptanlage (maßgeblich ist der Modus, der beim Alarm scharf war) – für Teilbereiche nur, wenn oben so gewählt. Haushalts-Meldungen und Push-Nachrichten kommen in jedem Modus.</string>
     <string name="loud_time">Zeitraum</string>
     <string name="loud_time_always">Immer</string>
     <string name="loud_time_custom">Eigene Zeit</string>
@@ -208,4 +208,8 @@
     <string name="loud_from">von %s</string>
     <string name="loud_to">bis %s</string>
     <string name="loud_outside_hint">Außerhalb von Modus und Zeitraum erscheint der Alarm wie gewohnt als Vollbild-Meldung – ohne Warnton im Stumm-Modus.</string>
+    <string name="loud_zone_title">Alarm in einem Teilbereich</string>
+    <string name="loud_zone_always">Immer – egal, in welchem Modus das Haus ist</string>
+    <string name="loud_zone_modes">Nur in den gewählten Modi der Hauptanlage</string>
+    <string name="loud_zone_which">Für diese Teilbereiche:</string>
 </resources>

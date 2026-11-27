@@ -112,6 +112,16 @@ class Prefs(context: Context) {
         get() = sp.getStringSet("loud_modes", null) ?: setOf("disarmed", "away", "night")
         set(v) = sp.edit().putStringSet("loud_modes", v).apply()
 
+    /** Teilbereiche: always = immer (egal welcher Modus im Haus), modes = nur in den gewählten Modi der Hauptanlage. */
+    var loudZoneMode: String
+        get() = sp.getString("loud_zone_mode", "always") ?: "always"
+        set(v) = sp.edit().putString("loud_zone_mode", v).apply()
+
+    /** Abgewählte Teilbereiche (ID) – dort kein Warnton. */
+    var loudZonesOff: Set<String>
+        get() = sp.getStringSet("loud_zones_off", null) ?: emptySet()
+        set(v) = sp.edit().putStringSet("loud_zones_off", v).apply()
+
     /** Zeitraum: always = immer, custom = eigene Zeit, siren = wie das Sirenen-Zeitfenster von Safe Home. */
     var loudTime: String
         get() = sp.getString("loud_time", "always") ?: "always"

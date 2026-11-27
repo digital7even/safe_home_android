@@ -58,15 +58,28 @@ object AlarmSound {
     fun wanted(ctx: Context, type: String, alarm: de.digital7even.safehome.data.Alarm? = ctx.graph.repo.state.value.selected): Boolean {
         val p = ctx.graph.prefs
         if (!p.loudEnabled || type !in p.loudTypes) return false
-        // Modus: bei Alarm/Eingangsverzögerung der Modus, der scharf war – sonst der aktuelle
-        val mode = alarm?.let { a -> a.mode ?: if (a.state == "armed_away") "away" else if (a.state == "armed_night") "night" else "disarmed" }
-        val m = when (mode) {
-            "away", "armed_away" -> "away"
-            "night", "armed_night" -> "night"
-            null -> null
-            else -> "disarmed"
+        // Teilbereich betroffen? (Alarm oder Eingangsverzögerung nur in einem Teilbereich)
+        val zoneCase = type == T_ZONE || (type == T_PENDING && alarm != null && alarm.state != "pending")
+        if (zoneCase && alarm != null) {
+            val st = if (type == T_ZONE) "triggered" else "pending"
+            val hit = alarm.zones.filter { it.state == st }
+            // Nur abgewählte Teilbereiche betroffen -> kein Warnton
+            if (hit.isNotEmpty() && hit.all { it.id in p.loudZonesOff }) return false
         }
-        if (m != null && m !in p.loudModes) return false
+        // „Nur in diesen Modi“ gilt für Alarm und Eingangsverzögerung der Hauptanlage –
+        // für Teilbereiche nur, wenn so eingestellt; für Haushalt und Push-Nachrichten nie
+        val modeCheck = if (zoneCase) p.loudZoneMode == "modes" else type == T_ALARM || type == T_PENDING
+        if (modeCheck) {
+            // Maßgeblich: der Modus, der beim Alarm scharf war – sonst der aktuelle
+            val mode = alarm?.let { a -> a.mode ?: if (a.state == "armed_away") "away" else if (a.state == "armed_night") "night" else "disarmed" }
+            val m = when (mode) {
+                "away", "armed_away" -> "away"
+                "night", "armed_night" -> "night"
+                null -> null
+                else -> "disarmed"
+            }
+            if (m != null && m !in p.loudModes) return false
+        }
         return when (p.loudTime) {
             "custom" -> inWindow(p.loudFrom, p.loudTo)
             "siren" -> alarm?.sirenWindow?.let { (on, from, to) -> !on || inWindow(from, to) } ?: true

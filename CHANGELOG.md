@@ -2,7 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.11.0 – Richtige Namen statt Entitäts-IDs
+## 0.11.0 – Richtige Namen, Warnton für Teilbereiche
+
+### Verbessert
+- **Warnton bei Alarm in einem Teilbereich** hängt nicht mehr vom Modus des Hauses ab: Standard ist jetzt **immer** – z. B. Einbruch in die Garage, während das Haus auf *Zuhause* steht. Wer möchte, stellt *nur in den gewählten Modi der Hauptanlage* ein.
+- **Einzelne Teilbereiche abwählbar**, z. B. Warnton für die Garage, aber nicht für das Gartenhaus.
+- **„Nur in diesen Modi“** gilt für Einbruch-Alarm und Eingangsverzögerung der Hauptanlage. Haushalts-Meldungen und kritische Push-Nachrichten kommen in jedem Modus.
+- Die Modi stehen in den Einstellungen untereinander – „Unterwegs“ wird nicht mehr abgeschnitten.
 
 ### Behoben
 - **Sensoren und Personen erscheinen mit ihrem Anzeigenamen** – so, wie in Safe Home und auf den Dashboard-Karten – statt mit der Entitäts-ID. Die App nutzt dafür die fertigen Namen, die Safe Home ab Version 1.25.0 mitliefert.
