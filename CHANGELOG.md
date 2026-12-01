@@ -2,7 +2,14 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.12.0 – Aussehen wie die Dashboard-Karte
+## 0.13.0 – Vollbild ohne Rahmen
+
+### Verbessert
+- **Startseite als Vollbild** wie die Custom-Karte mit „Vollbild“: kein Kasten, kein Rand, kein Schatten – der Hintergrund der Karte mit dem Schein in der Farbe des Zustands füllt den ganzen Bildschirm, auch hinter Status- und Navigationsleiste. Die Anordnung bleibt wie bei der Karte „Standard“.
+- **Bei Alarm** wird der ganze Bildschirm rot, an den Rändern pulsiert ein rotes Leuchten.
+- **Verbindung und Einstellungen** sitzen klein im Kopf neben der Zustands-Plakette (farbiger Punkt am Zahnrad zeigt die Verbindung).
+
+ – Aussehen wie die Dashboard-Karte
 
 ### Verbessert
 - **Startseite neu gestaltet – wie die Dashboard-Karte „Standard“:** eine Karte mit Logo, Name, „Alarmanlage“ und farbiger Zustands-Plakette, darunter Ring, Zustand, Alarm-Tasten, Moduswahl, Teilbereiche, Automatik mit Personen, Sensoren, Protokoll und Panik-Taste.

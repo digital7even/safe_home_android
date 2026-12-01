@@ -128,6 +128,8 @@ fun AlarmCard(
     onSkip: () -> Unit,
     onToggle: (Toggle) -> Unit,
     onPanic: () -> Unit,
+    fullscreen: Boolean = true,
+    headerExtra: (@Composable () -> Unit)? = null,
 ) {
     val isAlarm = alarm.state == "triggered"
     val red = alarm.isAlarm
@@ -141,7 +143,10 @@ fun AlarmCard(
     val glowA by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glowA")
     val bgPulse by pulse.animateFloat(0.4f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "bgPulse")
 
-    val cardMod = if (red) {
+    val cardMod = if (fullscreen) {
+        // Vollbild wie die Custom-Karte: kein Rahmen – der Hintergrund kommt von CardBackground (ganzer Bildschirm)
+        Modifier
+    } else if (red) {
         Modifier
             .shadow((10 + 22 * glowA).dp, shape, ambientColor = SH.alarm, spotColor = SH.alarm)
             .clip(shape)
@@ -170,7 +175,7 @@ fun AlarmCard(
         Modifier
             .fillMaxWidth()
             .then(cardMod)
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 14.dp),
+            .then(if (fullscreen) Modifier else Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 14.dp)),
     ) {
         // ---------------------------------------------------------------- Kopf
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -193,6 +198,7 @@ fun AlarmCard(
                     .border(1.dp, pillColor.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
+            if (headerExtra != null) headerExtra()
         }
 
         // ---------------------------------------------------------------- Banner: Alarm / Eingangsverzögerung in einem Teilbereich
@@ -366,6 +372,48 @@ fun AlarmCard(
             Spacer(Modifier.height(16.dp))
             PanicButton(onPanic)
         }
+    }
+}
+
+// =================================================================== Vollbild-Hintergrund
+
+/**
+ * Hintergrund der Karte über den ganzen Bildschirm (wie die Custom-Karte mit „Vollbild“):
+ * Verlauf, dunkelblauer Schein und darüber der Schein in der Farbe des Zustands (gleitet weich über).
+ * Bei Alarm: ganzer Bildschirm rot, an den Rändern pulsiert ein rotes Leuchten (statt des Kartenrands).
+ */
+@Composable
+fun CardBackground(alarm: Boolean, tone: Color?, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    val toneColor by animateColorAsState(tone ?: SH.glow, tween(400), label = "bgTone")
+    val t = rememberInfiniteTransition(label = "edge")
+    val a by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "edgeA")
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind {
+                if (alarm) {
+                    drawRect(Brush.linearGradient(listOf(Color(0xFF9F1239), Color(0xFF7F1D1D), Color(0xFF450A0A)), start = Offset(0f, 0f), end = Offset(size.width * 0.6f, size.height)))
+                    // Leuchten an den Rändern (wie shAlarmCard)
+                    val w = (18 + 22 * a).dp.toPx()
+                    val glow = Color(0xFFF87171).copy(alpha = 0.35f + 0.45f * a)
+                    drawRect(Brush.verticalGradient(listOf(glow, Color.Transparent), startY = 0f, endY = w), size = androidx.compose.ui.geometry.Size(size.width, w))
+                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, glow), startY = size.height - w, endY = size.height), topLeft = Offset(0f, size.height - w), size = androidx.compose.ui.geometry.Size(size.width, w))
+                    drawRect(Brush.horizontalGradient(listOf(glow, Color.Transparent), startX = 0f, endX = w), size = androidx.compose.ui.geometry.Size(w, size.height))
+                    drawRect(Brush.horizontalGradient(listOf(Color.Transparent, glow), startX = size.width - w, endX = size.width), topLeft = Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height))
+                } else {
+                    drawRect(Brush.linearGradient(listOf(SH.bg2, SH.bg1, SH.bg1), start = Offset(0f, 0f), end = Offset(size.width * 0.6f, size.height)))
+                    drawRect(Brush.radialGradient(listOf(SH.glow, Color.Transparent), center = Offset(size.width, 0f), radius = size.width * 1.05f))
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(toneColor.copy(alpha = if (tone != null) 0.30f else 0f), Color.Transparent),
+                            center = Offset(size.width * 0.92f, -size.width * 0.05f),
+                            radius = size.width * 0.62f,
+                        ),
+                    )
+                }
+            },
+    ) {
+        content()
     }
 }
 

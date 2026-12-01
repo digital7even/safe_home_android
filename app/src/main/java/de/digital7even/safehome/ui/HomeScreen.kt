@@ -174,17 +174,39 @@ fun HomeScreen(onSettings: () -> Unit) {
         }
     }
 
-    ShBackground(alarm = alarm?.isAlarm == true, tone = alarm?.let { toneOf(it.state).color }) {
+    /** Verbindung (Punkt) und Einstellungen – klein im Kopf neben der Zustands-Plakette. */
+    val headerExtra: @Composable () -> Unit = {
+        val dot = when (status) {
+            HaSocket.Status.CONNECTED -> SH.home
+            HaSocket.Status.CONNECTING -> SH.pending
+            else -> SH.alarm
+        }
+        Spacer(Modifier.width(4.dp))
+        if (status != HaSocket.Status.CONNECTED) {
+            IconButton(onClick = { g.socket.reconnectNow() }, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Rounded.Refresh, stringResource(R.string.retry), tint = dot)
+            }
+        }
+        IconButton(onClick = onSettings, modifier = Modifier.size(40.dp)) {
+            Box {
+                Icon(Icons.Rounded.Settings, stringResource(R.string.settings), tint = SH.text)
+                Box(Modifier.align(Alignment.TopEnd).size(8.dp).clip(CircleShape).background(dot))
+            }
+        }
+    }
+
+    // Vollbild wie die Custom-Karte: der Hintergrund der Karte füllt den ganzen Bildschirm, kein Rahmen
+    CardBackground(alarm = alarm?.isAlarm == true, tone = alarm?.let { toneOf(it.state).color }) {
         Column(
             Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Kopfzeile: Verbindung und Einstellungen (Logo und Name stehen in der Karte – wie auf dem Dashboard)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            // Ohne Alarmanlage (Laden / keine gefunden): einfache Kopfzeile mit Verbindung und Einstellungen
+            if (alarm == null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 val (dot, label) = when (status) {
                     HaSocket.Status.CONNECTED -> SH.home to stringResource(R.string.conn_ok)
                     HaSocket.Status.CONNECTING -> SH.pending to stringResource(R.string.conn_connecting)
@@ -249,6 +271,8 @@ fun HomeScreen(onSettings: () -> Unit) {
                         onSkip = { exec({ g.repo.skipExitDelay(alarm.entityId) }) },
                         onToggle = { t -> exec({ g.repo.toggle(t) }) },
                         onPanic = { exec({ g.repo.panic(alarm.entityId) }) },
+                        fullscreen = true,
+                        headerExtra = headerExtra,
                     )
                     if (alarm.codeLockedUntil != null && alarm.codeLockedUntil > now) {
                         Text(
