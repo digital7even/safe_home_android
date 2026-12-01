@@ -216,4 +216,14 @@
     <string name="loud_sound">Alarm tone</string>
     <string name="loud_sound_default">Phone\'s default alarm tone</string>
     <string name="loud_sound_hint">Tap to choose one of your phone\'s alarm tones. If the chosen tone is no longer available, the default alarm tone plays.</string>
+    <string name="alarm_system">Alarm system</string>
+    <string name="disarm_now">Disarm now</string>
+    <string name="monitored">%d monitored</string>
+    <string name="battery_low">Battery low</string>
+    <string name="household">Household</string>
+    <string name="all_quiet">All closed &amp; quiet</string>
+    <string name="events_empty">No events yet</string>
+    <string name="schedule">Schedule</string>
+    <string name="zone_now">Now</string>
+    <string name="zone_cancel">Cancel</string>
 </resources>

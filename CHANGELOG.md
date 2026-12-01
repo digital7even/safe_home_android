@@ -2,7 +2,19 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
-## 0.11.0 – Richtige Namen, eigener Warnton, Warnton für Teilbereiche
+## 0.12.0 – Aussehen wie die Dashboard-Karte
+
+### Verbessert
+- **Startseite neu gestaltet – wie die Dashboard-Karte „Standard“:** eine Karte mit Logo, Name, „Alarmanlage“ und farbiger Zustands-Plakette, darunter Ring, Zustand, Alarm-Tasten, Moduswahl, Teilbereiche, Automatik mit Personen, Sensoren, Protokoll und Panik-Taste.
+- **Dieselben Symbole wie auf der Karte** – schlanke Linien-Symbole, auch in allen Widgets.
+- **Schrift Inter** wie auf den Karten.
+- **Ring mit Countdown:** Der Fortschritt läuft als Ring flüssig ab, die Sekunden stehen in der Farbe des Zustands direkt hinter dem Text („Unterwegs in **42s**“).
+- **Modusknöpfe wie auf der Karte:** aktiver Modus mit Farbverlauf, weißer Schrift und farbigem Leuchten, Symbol im eigenen Kästchen. Bei Alarm und Eingangsverzögerung bleibt der Modus markiert, der scharf war.
+- **Sensoren immer sichtbar** – mit „x überwacht“ und „Alles geschlossen & ruhig“, Chips wie auf der Karte (offen, überbrückt, Haushalt, Batterie).
+- **Teilbereiche mit Tasten wie auf der Karte:** *Scharf*, *Sofort*, *Abbrechen*, *Unscharf*, *Entschärfen*.
+- **Effekte:** Schein in der Farbe des Zustands mit weichem Übergang · bei Alarm rote Karte mit pulsierendem, leuchtendem Rand · Sirenen-Symbol wackelt · Punkte der Teilbereiche blinken · Banner bei Alarm in einem Teilbereich pulsiert · Schalter und Knöpfe gleiten weich, Knöpfe geben beim Tippen nach · Panik-Taste mit gestricheltem Rand.
+
+ – Richtige Namen, eigener Warnton, Warnton für Teilbereiche
 
 ### Verbessert
 - **Warnton bei Alarm in einem Teilbereich** hängt nicht mehr vom Modus des Hauses ab: Standard ist jetzt **immer** – z. B. Einbruch in die Garage, während das Haus auf *Zuhause* steht. Wer möchte, stellt *nur in den gewählten Modi der Hauptanlage* ein.

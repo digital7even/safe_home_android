@@ -215,4 +215,14 @@
     <string name="loud_sound">Warnton</string>
     <string name="loud_sound_default">Standard-Weckton des Telefons</string>
     <string name="loud_sound_hint">Tippen, um einen der Wecktöne deines Telefons zu wählen. Ist der gewählte Ton nicht mehr vorhanden, spielt der Standard-Weckton.</string>
+    <string name="alarm_system">Alarmanlage</string>
+    <string name="disarm_now">Jetzt entschärfen</string>
+    <string name="monitored">%d überwacht</string>
+    <string name="battery_low">Batterie schwach</string>
+    <string name="household">Haushalt</string>
+    <string name="all_quiet">Alles geschlossen &amp; ruhig</string>
+    <string name="events_empty">Noch keine Ereignisse</string>
+    <string name="schedule">Zeitplan</string>
+    <string name="zone_now">Sofort</string>
+    <string name="zone_cancel">Abbrechen</string>
 </resources>

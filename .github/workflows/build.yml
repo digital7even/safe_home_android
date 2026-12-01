@@ -44,6 +44,17 @@ jobs:
             echo "::warning::Kein Signaturschlüssel hinterlegt – die APK wird mit einem Test-Schlüssel signiert."
           fi
 
+      # Schrift „Inter“ wie auf den Dashboard-Karten – aus dem offiziellen Inter-Release (SIL Open Font License).
+      # Klappt der Download nicht, baut die App trotzdem und nutzt die Standardschrift.
+      - name: Schrift Inter
+        continue-on-error: true
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+          unzip -o -j "$RUNNER_TEMP/inter.zip" InterVariable.ttf -d app/src/main/assets/fonts
+          unzip -o -j "$RUNNER_TEMP/inter.zip" LICENSE.txt -d "$RUNNER_TEMP/inter" && cp "$RUNNER_TEMP/inter/LICENSE.txt" app/src/main/assets/fonts/Inter-LICENSE.txt || true
+          ls -la app/src/main/assets/fonts
+
       - name: Build release APK
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
