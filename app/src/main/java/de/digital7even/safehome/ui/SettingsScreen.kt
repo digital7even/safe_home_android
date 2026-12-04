@@ -348,7 +348,7 @@ private fun InfoRow(icon: ImageVector, title: String, sub: String) {
 }
 
 @Composable
-private fun Hint(text: String, button: String, onClick: () -> Unit) {
+internal fun Hint(text: String, button: String, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
