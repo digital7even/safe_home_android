@@ -15,6 +15,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -40,6 +41,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -269,6 +272,26 @@ fun AlarmCard(
             }
         }
 
+        // ---------------------------------------------------------------- Was passiert als Nächstes? (wie .next-line)
+        alarm.nextEvent?.let { nx ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(c.surface)
+                    .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+            ) {
+                Icon(ShIcons.clock, null, tint = c.muted, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.next_up).uppercase(), color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(nx, color = SH.text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
         // ---------------------------------------------------------------- Moduswahl (wie .modes)
         val isAway = alarm.state == "armed_away" || (alarm.state == "arming" && alarm.armingTarget == "away") ||
             (alarm.state in listOf("pending", "triggered") && alarm.mode == "away")
@@ -305,6 +328,19 @@ fun AlarmCard(
                 }
             }
         }
+        // Urlaubsmodus (ab Safe Home 1.27.0) – nur, wenn eingerichtet oder eingeschaltet
+        alarm.vacation?.takeIf { it.configured || it.toggle?.on == true }?.let { v ->
+            v.toggle?.let { t ->
+                val sub = when {
+                    t.on && v.active -> stringResource(R.string.vacation_active)
+                    t.on -> stringResource(R.string.vacation_on)
+                    else -> stringResource(R.string.vacation_off)
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Tog(ShIcons.palm, stringResource(R.string.vacation), sub, t.on, t.available, c, Modifier.weight(1f)) { onToggle(t) }
+                }
+            }
+        }
         if (alarm.persons.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp)) {
                 alarm.persons.forEach { p -> PersonDot(p, 30.dp) }
@@ -332,6 +368,16 @@ fun AlarmCard(
                     Icon(ShIcons.check, null, tint = SH.home, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.all_quiet), color = if (red) SH.alarmText else Color(0xFFA7F3D0), fontSize = 14.sp)
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- Letzte Alarme (Berichte, ab Safe Home 1.27.0)
+        if (alarm.reports.isNotEmpty()) {
+            Section(stringResource(R.string.reports), null, c) {
+                var open by remember { mutableStateOf<String?>(null) }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    alarm.reports.take(5).forEach { r -> ReportRow(r, open == r.id, c) { open = if (open == r.id) null else r.id } }
                 }
             }
         }
@@ -418,6 +464,59 @@ fun CardBackground(alarm: Boolean, tone: Color?, content: @Composable androidx.c
 }
 
 // =================================================================== Bausteine
+
+/** Ein Alarmbericht: Kopf (Bereiche, Ursache, Zeit) – aufgeklappt jeder Schritt mit Uhrzeit und ✓/✗. */
+@Composable
+private fun ReportRow(r: de.digital7even.safehome.data.Report, open: Boolean, c: CardColors, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val live = r.end == null
+    val fmt = SimpleDateFormat("dd.MM. HH:mm", Locale.getDefault())
+    val fmtS = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(if (live) SH.alarm.copy(alpha = 0.10f) else c.surface)
+            .border(1.dp, if (live) SH.alarm.copy(alpha = 0.6f) else c.line, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (r.test) ShIcons.check else ShIcons.alarm, null, tint = if (r.test) SH.accent else SH.alarm, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    (if (r.test) "TEST · " else "") + r.areas.joinToString(" + "),
+                    color = SH.text,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                r.cause?.let { Text(it, color = c.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(fmt.format(Date(r.start)), color = SH.text, fontSize = 12.sp)
+                Text(if (live) stringResource(R.string.report_running) else (r.endedBy ?: ""), color = c.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+            }
+        }
+        if (open) {
+            Spacer(Modifier.height(8.dp))
+            r.steps.forEach { st ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+                    Text(fmtS.format(Date(st.time)), color = c.muted, fontSize = 11.5.sp, modifier = Modifier.width(62.dp))
+                    Text(st.text, color = SH.text, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                    when (st.ok) {
+                        true -> Icon(ShIcons.check, null, tint = SH.home, modifier = Modifier.size(15.dp))
+                        false -> Icon(ShIcons.warn, null, tint = SH.alarm, modifier = Modifier.size(15.dp))
+                        null -> {}
+                    }
+                }
+            }
+        }
+    }
+}
 
 /** Abschnitt mit Überschrift in Großbuchstaben (wie .section / .sec-head). */
 @Composable

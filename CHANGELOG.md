@@ -2,6 +2,25 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.14.0 – Was passiert als Nächstes, Alarmberichte, Urlaubsmodus
+
+Passend zu Safe Home 1.27.0.
+
+### Neu
+- **Was passiert als Nächstes?** Unter dem Zustand steht der nächste geplante Schritt, z. B. *„22:30 → Nacht (Zeitplan)“* oder *„Alle weg → 17:58 Unterwegs“*.
+- **Letzte Alarme:** Die Startseite zeigt die letzten Alarmberichte. Ein Tipp klappt einen Bericht auf und zeigt jeden Schritt mit Uhrzeit:
+  - welcher Sensor zuerst, Sirene, Push, WhatsApp, Ansage – jeweils mit ✓ oder ✗
+  - wer entschärft hat
+  - Probeläufe sind mit **TEST** gekennzeichnet
+- **Urlaubsmodus:** neuer Schalter *Urlaub* neben *Anwesenheit* und *Nachtzeit*, sobald der Urlaubsmodus in Safe Home eingerichtet ist.
+
+### Verbessert
+- **Warnton auf eigener Seite:** Die Einstellungen zum Warnton (Arten, Teilbereiche, Modi, Zeitraum, Ton, Vibration, Test) haben eine eigene Seite. In den Einstellungen steht nur noch eine Zeile mit Zusammenfassung, z. B. *„Einbruch, Teilbereich · nur Nacht · 22:00–07:00 · „Radar““*. Ein Tipp öffnet die Seite.
+- **Beliebig viele Teilbereiche** werden angezeigt und lassen sich schalten.
+
+### Behoben
+- Versionshinweise: Die Überschriften von 0.9.0 bis 0.12.0 fehlten.
+
 ## 0.13.0 – Vollbild ohne Rahmen
 
 ### Verbessert
@@ -9,7 +28,7 @@ Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Ass
 - **Bei Alarm** wird der ganze Bildschirm rot, an den Rändern pulsiert ein rotes Leuchten.
 - **Verbindung und Einstellungen** sitzen klein im Kopf neben der Zustands-Plakette (farbiger Punkt am Zahnrad zeigt die Verbindung).
 
- – Aussehen wie die Dashboard-Karte
+## 0.12.0 – Aussehen wie die Dashboard-Karte
 
 ### Verbessert
 - **Startseite neu gestaltet – wie die Dashboard-Karte „Standard“:** eine Karte mit Logo, Name, „Alarmanlage“ und farbiger Zustands-Plakette, darunter Ring, Zustand, Alarm-Tasten, Moduswahl, Teilbereiche, Automatik mit Personen, Sensoren, Protokoll und Panik-Taste.
@@ -21,7 +40,7 @@ Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Ass
 - **Teilbereiche mit Tasten wie auf der Karte:** *Scharf*, *Sofort*, *Abbrechen*, *Unscharf*, *Entschärfen*.
 - **Effekte:** Schein in der Farbe des Zustands mit weichem Übergang · bei Alarm rote Karte mit pulsierendem, leuchtendem Rand · Sirenen-Symbol wackelt · Punkte der Teilbereiche blinken · Banner bei Alarm in einem Teilbereich pulsiert · Schalter und Knöpfe gleiten weich, Knöpfe geben beim Tippen nach · Panik-Taste mit gestricheltem Rand.
 
- – Richtige Namen, eigener Warnton, Warnton für Teilbereiche
+## 0.11.0 – Richtige Namen, eigener Warnton, Warnton für Teilbereiche
 
 ### Verbessert
 - **Warnton bei Alarm in einem Teilbereich** hängt nicht mehr vom Modus des Hauses ab: Standard ist jetzt **immer** – z. B. Einbruch in die Garage, während das Haus auf *Zuhause* steht. Wer möchte, stellt *nur in den gewählten Modi der Hauptanlage* ein.
@@ -35,7 +54,7 @@ Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Ass
 - **Sensoren und Personen erscheinen mit ihrem Anzeigenamen** – so, wie in Safe Home und auf den Dashboard-Karten – statt mit der Entitäts-ID. Die App nutzt dafür die fertigen Namen, die Safe Home ab Version 1.25.0 mitliefert.
 - Konnte die App die Liste der Zustände beim Verbinden nicht vollständig laden (z. B. während Home Assistant noch startet), versucht sie es jetzt nach 5 Sekunden erneut.
 
- – Warnton im Vollbild, auch im Stumm-Modus
+## 0.10.0 – Warnton im Vollbild, auch im Stumm-Modus
 
 ### Neu
 - **Warnton bei Alarm:** Ausgewählte Alarme erscheinen im Vollbild mit lautem Warnton in Schleife – auch wenn das Telefon stumm oder auf Vibration gestellt ist. Der Ton läuft über den Audiokanal „Wecker“, bis du ihn ausschaltest, der Alarm endet oder nach 10 Minuten.
@@ -46,7 +65,7 @@ Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Ass
 - **Warnton aus** – als Taste in der Alarm-Meldung und groß in der App. Der Alarm selbst bleibt dabei bestehen.
 - **Vibrieren** zusätzlich zum Ton (abschaltbar) und **Warnton testen** in den Einstellungen.
 
- – Widgets live
+## 0.9.0 – Widgets live
 
 ### Verbessert
 - **Widgets zeigen Änderungen sofort.** Solange der Bildschirm an ist, hält die App die Verbindung zu Home Assistant offen – jede Änderung erscheint direkt im Widget, zusätzlich wird alle 10 Sekunden nachgeladen.

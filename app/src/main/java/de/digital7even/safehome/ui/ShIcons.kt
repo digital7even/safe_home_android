@@ -39,5 +39,7 @@ object ShIcons {
     val close: ImageVector by lazy { icon("close", "m6 6 12 12M18 6 6 18") }
     val sos: ImageVector by lazy { icon("sos", "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z", "M12 7.5v5.5M12 16.3v.3") }
     val drop: ImageVector by lazy { icon("drop", "M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z") }
+    val palm: ImageVector by lazy { icon("palm", "M12 21v-9", "M12 12c-1-3-4-5-8-4 2 1 4 2 4 4", "M12 12c1-3 4-5 8-4-2 1-4 2-4 4", "M12 12c0-3-1-6-4-8 3 0 5 2 5 4", "M8 21h8") }
+    val report: ImageVector by lazy { icon("report", "M7,3H17A2,2 0 0 1 19,5V19A2,2 0 0 1 17,21H7A2,2 0 0 1 5,19V5A2,2 0 0 1 7,3z", "M9 8h6M9 12h6M9 16h3") }
     val battery: ImageVector by lazy { icon("battery", "M5,7H17A2,2 0 0 1 19,9V15A2,2 0 0 1 17,17H5A2,2 0 0 1 3,15V9A2,2 0 0 1 5,7z", "M21 10.5v3", "M6.5 10v4") }
 }

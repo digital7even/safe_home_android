@@ -28,7 +28,9 @@ Die native App zur Home-Assistant-Integration <a href="https://github.com/digita
 - **Alle Modi und Teilbereiche** – Zuhause, Unterwegs, Nacht, Teilbereiche wie Garage oder Gartenhaus, *Sirene stumm*, *Sofort scharf* während der Ausgangsverzögerung und Panikalarm (2 Sekunden halten).
 - **PIN-Abfrage** wie auf den Dashboard-Karten – mit Ziffernblock oder Text-Code, inklusive Sperre nach zu vielen Fehlversuchen.
 - **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Protokoll. Bei Alarm wird die ganze App rot.
-- **Automatik** – Anwesenheits- und Nacht-Automatik direkt in der App ein- und ausschalten.
+- **Automatik** – Anwesenheits- und Nacht-Automatik sowie den **Urlaubsmodus** direkt in der App ein- und ausschalten.
+- **Was passiert als Nächstes?** – der nächste geplante Schritt, z. B. „22:30 → Nacht (Zeitplan)“.
+- **Letzte Alarme** – zu jedem Alarm ein Bericht: welcher Sensor zuerst, Sirene, Meldungen mit ✓ oder ✗ und wer entschärft hat.
 - **Einstellungen für Admins** – Administratoren öffnen die komplette Safe-Home-Einstellungsseite direkt in der App, automatisch angemeldet. Alle anderen sehen nur die Bedienung.
 
 ### Widgets
@@ -51,7 +53,7 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
 - **Alarm im Vollbild**, auch auf dem Sperrbildschirm – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
-- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Als Warnton wählst du einen der Wecktöne deines Telefons. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“.
+- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Als Warnton wählst du einen der Wecktöne deines Telefons. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“. Alle Optionen stehen auf einer eigenen Seite, in den Einstellungen siehst du sie in einem Satz zusammengefasst.
 - **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
 - **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
 
@@ -64,7 +66,7 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 ## Voraussetzungen
 
 - **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
-- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.25.0
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.27.0 (Was passiert als Nächstes, Alarmberichte, Urlaubsmodus)
 - ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
 - ein Android-Handy ab **Android 8**
 

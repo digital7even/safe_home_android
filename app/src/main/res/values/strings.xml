@@ -226,4 +226,25 @@
     <string name="schedule">Schedule</string>
     <string name="zone_now">Now</string>
     <string name="zone_cancel">Cancel</string>
+    <string name="next_up">Next</string>
+    <string name="vacation">Vacation</string>
+    <string name="vacation_active">Simulating presence</string>
+    <string name="vacation_on">On – active when armed</string>
+    <string name="vacation_off">Off</string>
+    <string name="reports">Recent alarms</string>
+    <string name="report_running">running</string>
+    <string name="loud_on">Alarm tone on</string>
+    <string name="loud_off">Alarm tone off</string>
+    <string name="loud_sum_off">Tap to set which alarms ring loudly in full screen – even in silent mode.</string>
+    <string name="loud_s_alarm">Intrusion</string>
+    <string name="loud_s_zone">Partition</string>
+    <string name="loud_s_pending">Entry delay</string>
+    <string name="loud_s_household">Household</string>
+    <string name="loud_s_critical">Critical push</string>
+    <string name="loud_s_none">No alarm types</string>
+    <string name="loud_s_no_mode">in no mode</string>
+    <string name="loud_s_only">only %s</string>
+    <string name="loud_s_siren">siren time window</string>
+    <string name="loud_s_always">always</string>
+    <string name="loud_s_default_tone">Default alarm tone</string>
 </resources>

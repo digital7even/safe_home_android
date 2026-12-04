@@ -25,6 +25,25 @@ data class LogEvent(val time: Long, val type: String, val message: String)
 
 data class Toggle(val entityId: String, val on: Boolean, val available: Boolean)
 
+/** Ein Schritt eines Alarmberichts (Safe Home 1.27.0). ok = null: ohne Ergebnis. */
+data class ReportStep(val time: Long, val kind: String, val text: String, val ok: Boolean?)
+
+/** Alarmbericht: was bei einem Alarm in welcher Reihenfolge passiert ist. */
+data class Report(
+    val id: String,
+    val start: Long,
+    val end: Long?,
+    val areas: List<String>,
+    val cause: String?,
+    val test: Boolean,
+    val endedBy: String?,
+    val image: String?,
+    val steps: List<ReportStep>,
+)
+
+/** Urlaubsmodus: Schalter an und gerade aktiv (Anlage scharf). */
+data class Vacation(val toggle: Toggle?, val active: Boolean, val configured: Boolean)
+
 /** Alles, was die App von einer Safe-Home-Alarmanlage anzeigt. */
 data class Alarm(
     val entityId: String,
@@ -58,6 +77,11 @@ data class Alarm(
     val sirenWindow: Triple<Boolean, String, String>? = null,
     /** Anzahl überwachter Sensoren (Unterwegs ∪ Nacht) – wie „x überwacht“ auf der Karte. */
     val monitored: Int = 0,
+    /** „Was passiert als Nächstes?“ (ab Safe Home 1.27.0) */
+    val nextEvent: String? = null,
+    /** Letzte Alarmberichte, neuester zuerst (ab Safe Home 1.27.0) */
+    val reports: List<Report> = emptyList(),
+    val vacation: Vacation? = null,
 ) {
     /** PIN fürs Entschärfen nötig? */
     val codeRequired: Boolean get() = codeFormat != null
@@ -139,6 +163,38 @@ object AlarmParser {
             }
         }.sortedByDescending { it.time }
 
+        val reports = buildList {
+            a.optJSONArray("reports")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val r = arr.optJSONObject(i) ?: continue
+                    val steps = buildList {
+                        r.optJSONArray("steps")?.let { sa ->
+                            for (k in 0 until sa.length()) {
+                                val st = sa.optJSONObject(k) ?: continue
+                                add(ReportStep(iso(st.optString("t")) ?: 0L, st.optString("k"), st.optString("x"), if (st.has("ok")) st.optBoolean("ok") else null))
+                            }
+                        }
+                    }
+                    add(
+                        Report(
+                            id = r.optString("id"),
+                            start = iso(r.optString("start")) ?: 0L,
+                            end = iso(r.optString("end")),
+                            areas = strList(r.optJSONArray("areas")),
+                            cause = r.optString("cause").takeIf { it.isNotEmpty() && it != "null" },
+                            test = r.optBoolean("test", false),
+                            endedBy = r.optString("ended_by").takeIf { it.isNotEmpty() && it != "null" },
+                            image = r.optString("image").takeIf { it.isNotEmpty() && it != "null" },
+                            steps = steps,
+                        )
+                    )
+                }
+            }
+        }
+        val vac = a.optJSONObject("vacation")
+        val vacation = toggle(a.optString("vacation_entity"))?.let { t ->
+            Vacation(t, vac?.optBoolean("active", false) ?: false, (vac?.optJSONArray("lights")?.length() ?: 0) + (vac?.optJSONArray("covers")?.length() ?: 0) > 0)
+        }
         val codeFormat = a.optString("code_format").takeIf { it.isNotEmpty() && it != "null" }
         return Alarm(
             entityId = state.optString("entity_id"),
@@ -169,6 +225,9 @@ object AlarmParser {
             autoArmPending = a.optBoolean("auto_arm_pending", false),
             monitored = (strList(a.optJSONArray("away_sensors")) + strList(a.optJSONArray("night_sensors"))).toSet().size,
             sirenWindow = a.optJSONObject("siren_window")?.let { Triple(it.optBoolean("enabled"), it.optString("start", "00:00"), it.optString("end", "00:00")) },
+            nextEvent = a.optJSONObject("next_event")?.optString("text")?.takeIf { it.isNotEmpty() && it != "null" },
+            reports = reports,
+            vacation = vacation,
         )
     }
 

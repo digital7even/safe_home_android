@@ -225,4 +225,25 @@
     <string name="schedule">Zeitplan</string>
     <string name="zone_now">Sofort</string>
     <string name="zone_cancel">Abbrechen</string>
+    <string name="next_up">Als Nächstes</string>
+    <string name="vacation">Urlaub</string>
+    <string name="vacation_active">Simuliert Anwesenheit</string>
+    <string name="vacation_on">An – wirkt, wenn scharf</string>
+    <string name="vacation_off">Aus</string>
+    <string name="reports">Letzte Alarme</string>
+    <string name="report_running">läuft</string>
+    <string name="loud_on">Warnton an</string>
+    <string name="loud_off">Warnton aus</string>
+    <string name="loud_sum_off">Tippen, um festzulegen, welche Alarme laut im Vollbild klingeln – auch im Stumm-Modus.</string>
+    <string name="loud_s_alarm">Einbruch</string>
+    <string name="loud_s_zone">Teilbereich</string>
+    <string name="loud_s_pending">Eingangsverzögerung</string>
+    <string name="loud_s_household">Haushalt</string>
+    <string name="loud_s_critical">kritische Push</string>
+    <string name="loud_s_none">keine Alarmarten</string>
+    <string name="loud_s_no_mode">in keinem Modus</string>
+    <string name="loud_s_only">nur %s</string>
+    <string name="loud_s_siren">Sirenen-Zeitfenster</string>
+    <string name="loud_s_always">immer</string>
+    <string name="loud_s_default_tone">Standard-Weckton</string>
 </resources>

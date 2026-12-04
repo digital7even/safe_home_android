@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Screen { SETUP, LOGIN, ONBOARDING, HOME, SETTINGS }
+enum class Screen { SETUP, LOGIN, ONBOARDING, HOME, SETTINGS, LOUD }
 
 @Composable
 fun AppRoot() {
@@ -103,7 +103,7 @@ fun AppRoot() {
 
     // Schlüssel ungültig (z. B. in Home Assistant gelöscht) -> neu anmelden
     LaunchedEffect(status) {
-        if (status == HaSocket.Status.AUTH_FAILED && screen in setOf(Screen.HOME, Screen.SETTINGS, Screen.ONBOARDING)) screen = Screen.LOGIN
+        if (status == HaSocket.Status.AUTH_FAILED && screen in setOf(Screen.HOME, Screen.SETTINGS, Screen.LOUD, Screen.ONBOARDING)) screen = Screen.LOGIN
     }
 
     when (screen) {
@@ -124,10 +124,15 @@ fun AppRoot() {
         Screen.SETTINGS -> SettingsScreen(
             onBack = { screen = Screen.HOME },
             onLoggedOut = { screen = Screen.SETUP },
+            onLoud = { screen = Screen.LOUD },
         )
+        Screen.LOUD -> LoudSettingsScreen(onBack = { screen = Screen.SETTINGS })
     }
     // Zurück-Taste in den Einstellungen
     if (screen == Screen.SETTINGS) {
         androidx.activity.compose.BackHandler { screen = Screen.HOME }
+    }
+    if (screen == Screen.LOUD) {
+        androidx.activity.compose.BackHandler { screen = Screen.SETTINGS }
     }
 }
