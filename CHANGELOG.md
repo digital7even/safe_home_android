@@ -2,6 +2,15 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.15.0 – Server-Adresse ändern
+
+### Neu
+- **Server-Adresse ändern:** Hat dein Home Assistant eine neue Domain oder IP, änderst du die Adresse unter *Einstellungen → Konto → Ändern*. Die App prüft die neue Adresse und **meldet sich dort automatisch mit deiner bisherigen Anmeldung an** – ohne Passwort.
+  - Gilt die Anmeldung dort nicht (z. B. ein anderes Home Assistant oder die Anmeldung wurde gelöscht), fragt die App **nach deinen Login-Daten** für die neue Adresse.
+  - Brichst du den Login ab, bleibt alles wie vorher: alte Adresse, alte Anmeldung.
+  - Widgets, Push und Live-Verbindung nutzen sofort die neue Adresse.
+- **Hinweis bei fehlender Verbindung:** Ist Home Assistant länger als 20 Sekunden nicht erreichbar, zeigt die Startseite *„Hat sich die Adresse geändert?“* mit den Tasten **Adresse ändern** und **Erneut versuchen**.
+
 ## 0.14.0 – Was passiert als Nächstes, Alarmberichte, Urlaubsmodus
 
 Passend zu Safe Home 1.27.0.

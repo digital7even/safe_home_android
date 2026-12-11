@@ -247,4 +247,11 @@
     <string name="loud_s_siren">siren time window</string>
     <string name="loud_s_always">always</string>
     <string name="loud_s_default_tone">Default alarm tone</string>
+    <string name="server_change">Change address</string>
+    <string name="server_change_short">Change</string>
+    <string name="server_connect">Connect</string>
+    <string name="server_change_text">New domain or IP of your Home Assistant? Enter the new address – the app signs in there with your current login. If that does not work, it asks for your login details.</string>
+    <string name="server_moved">Connected to %s – signed in automatically.</string>
+    <string name="server_unreachable">Home Assistant not reachable</string>
+    <string name="server_unreachable_text">No connection to %s for a while. Has the address changed?</string>
 </resources>

@@ -246,4 +246,11 @@
     <string name="loud_s_siren">Sirenen-Zeitfenster</string>
     <string name="loud_s_always">immer</string>
     <string name="loud_s_default_tone">Standard-Weckton</string>
+    <string name="server_change">Adresse ändern</string>
+    <string name="server_change_short">Ändern</string>
+    <string name="server_connect">Verbinden</string>
+    <string name="server_change_text">Neue Domain oder IP deines Home Assistant? Gib die neue Adresse ein – die App meldet sich dort mit deiner bisherigen Anmeldung an. Klappt das nicht, fragt sie nach deinen Login-Daten.</string>
+    <string name="server_moved">Mit %s verbunden – automatisch angemeldet.</string>
+    <string name="server_unreachable">Home Assistant nicht erreichbar</string>
+    <string name="server_unreachable_text">Seit einer Weile keine Verbindung zu %s. Hat sich die Adresse geändert?</string>
 </resources>

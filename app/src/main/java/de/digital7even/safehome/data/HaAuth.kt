@@ -87,6 +87,50 @@ class HaAuth(private val prefs: Prefs) {
 
     private fun defaultPort(scheme: String) = if (scheme == "https") 443 else 80
 
+    /** Ergebnis von [changeServer]. */
+    sealed class Move {
+        /** Gleiche Adresse wie bisher – nichts zu tun. */
+        data object Unchanged : Move()
+        /** Mit der bisherigen Anmeldung an der neuen Adresse angemeldet. */
+        data class Moved(val base: String) : Move()
+        /** Dort erreichbar, aber die Anmeldung gilt nicht (anderes Home Assistant oder Schlüssel gelöscht). */
+        data class NeedsLogin(val base: String) : Move()
+    }
+
+    /**
+     * Server-Adresse ändern: prüft die neue Adresse und meldet sich dort mit der bisherigen Anmeldung
+     * (Erneuerungsschlüssel) an. Er gilt für dasselbe Home Assistant – auch unter neuer Adresse.
+     * Klappt das nicht, bleibt alles wie vorher und es braucht eine neue Anmeldung ([Move.NeedsLogin]).
+     * Wirft [HaException] (empty / unreachable / no_password_login), wenn die Adresse nicht passt.
+     */
+    suspend fun changeServer(input: String): Move {
+        val base = discover(input)
+        if (base == prefs.baseUrl) return Move.Unchanged
+        val refresh = prefs.refreshToken ?: return Move.NeedsLogin(base)
+        return refreshLock.withLock {
+            withContext(Dispatchers.IO) {
+                val form = FormBody.Builder()
+                    .add("grant_type", "refresh_token")
+                    .add("refresh_token", refresh)
+                    .add("client_id", CLIENT_ID)
+                    .build()
+                try {
+                    val json = postForm("$base/auth/token", form)
+                    prefs.baseUrl = base
+                    prefs.accessToken = json.getString("access_token")
+                    prefs.accessExpires = System.currentTimeMillis() + json.optLong("expires_in", 1800) * 1000
+                    Move.Moved(base)
+                } catch (e: HaException) {
+                    // invalid_grant oder 400/401/403: Anmeldung gilt dort nicht
+                    if (e.code == "invalid_grant" || e.code == "invalid_request" || e.code?.startsWith("http_4") == true) Move.NeedsLogin(base)
+                    else throw HaException(e.message ?: "unreachable", "unreachable")
+                } catch (e: Exception) {
+                    throw HaException(e.message ?: "unreachable", "unreachable")
+                }
+            }
+        }
+    }
+
     suspend fun startLogin(base: String): Step = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("client_id", CLIENT_ID)

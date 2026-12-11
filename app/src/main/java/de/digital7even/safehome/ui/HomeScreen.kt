@@ -56,6 +56,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -102,7 +103,9 @@ private data class PinRequest(val title: String, val numeric: Boolean, val actio
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HomeScreen(onSettings: () -> Unit) {
+fun HomeScreen(onSettings: () -> Unit, onRelogin: (String) -> Unit = {}) {
+    var serverDialog by remember { mutableStateOf(false) }
+    var offlineLong by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val g = ctx.graph
     val state by g.repo.state.collectAsState()
@@ -221,6 +224,27 @@ fun HomeScreen(onSettings: () -> Unit) {
                 IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings), tint = SH.text) }
             }
 
+            // Länger nicht erreichbar: vielleicht hat sich die Adresse geändert
+            LaunchedEffect(status) {
+                offlineLong = false
+                if (status == HaSocket.Status.DISCONNECTED) {
+                    kotlinx.coroutines.delay(20_000)
+                    offlineLong = true
+                }
+            }
+            if (offlineLong && status == HaSocket.Status.DISCONNECTED) {
+                ShCard(tint = SH.pending) {
+                    Text(stringResource(R.string.server_unreachable), color = SH.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.server_unreachable_text, ctx.graph.prefs.baseUrl ?: ""), color = SH.muted, fontSize = 13.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { serverDialog = true }) { Text(stringResource(R.string.server_change)) }
+                        TextButton(onClick = { ctx.graph.socket.reconnectNow() }) { Text(stringResource(R.string.retry)) }
+                    }
+                }
+            }
+
             // Warnton läuft: große Taste zum Abschalten (Alarm selbst bleibt bestehen)
             val soundOn by de.digital7even.safehome.service.AlarmSound.playing.collectAsState()
             if (soundOn) {
@@ -329,6 +353,12 @@ fun HomeScreen(onSettings: () -> Unit) {
                 )
             },
         )
+    }
+    if (serverDialog) {
+        ServerDialog(onDismiss = { serverDialog = false }, onNeedsLogin = { base ->
+            serverDialog = false
+            onRelogin(base)
+        })
     }
 }
 

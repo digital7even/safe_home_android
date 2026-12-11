@@ -25,6 +25,7 @@ Die native App zur Home-Assistant-Integration <a href="https://github.com/digita
 ### Bedienung
 
 - **Anmelden mit deinem Home-Assistant-Konto** – Adresse eingeben, Benutzername und Passwort, auch mit Zwei-Faktor-Code.
+- **Neue Server-Adresse?** – unter *Einstellungen → Konto → Ändern* eintragen. Die App meldet sich dort automatisch mit der bisherigen Anmeldung an und fragt nur nach den Login-Daten, wenn das nicht klappt.
 - **Alle Modi und Teilbereiche** – Zuhause, Unterwegs, Nacht, Teilbereiche wie Garage oder Gartenhaus, *Sirene stumm*, *Sofort scharf* während der Ausgangsverzögerung und Panikalarm (2 Sekunden halten).
 - **PIN-Abfrage** wie auf den Dashboard-Karten – mit Ziffernblock oder Text-Code, inklusive Sperre nach zu vielen Fehlversuchen.
 - **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Protokoll. Bei Alarm wird die ganze App rot.

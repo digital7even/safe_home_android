@@ -77,7 +77,8 @@ import kotlinx.coroutines.launch
 
 @SuppressLint("BatteryLife")
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Unit = {}) {
+fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Unit = {}, onRelogin: (String) -> Unit = {}) {
+    var serverDialog by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val g = ctx.graph
     val scope = rememberCoroutineScope()
@@ -131,7 +132,10 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
             ShCard(title = stringResource(R.string.account)) {
                 InfoRow(Icons.Rounded.Person, g.prefs.userName ?: "–", if (isAdmin) stringResource(R.string.role_admin) else stringResource(R.string.role_user))
                 Spacer(Modifier.height(6.dp))
-                Text(g.prefs.baseUrl ?: "", color = SH.muted, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(g.prefs.baseUrl ?: "", color = SH.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { serverDialog = true }) { Text(stringResource(R.string.server_change_short)) }
+                }
             }
 
             // ------------------------------------------------------------ Safe-Home-Einstellungen (nur Admins)
@@ -330,6 +334,13 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
             },
             dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+
+    if (serverDialog) {
+        ServerDialog(onDismiss = { serverDialog = false }, onNeedsLogin = { base ->
+            serverDialog = false
+            onRelogin(base)
+        })
     }
 
     LaunchedEffect(Unit) { LocationTracker.sendNow(ctx) }

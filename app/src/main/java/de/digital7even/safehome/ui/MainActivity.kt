@@ -99,6 +99,13 @@ fun AppRoot() {
     }
     var screen by rememberSaveable { mutableStateOf(initial) }
     var pendingUrl by rememberSaveable { mutableStateOf(g.prefs.baseUrl ?: "") }
+    // Neue Server-Adresse, an der die bisherige Anmeldung nicht gilt: Login für die neue Adresse, zurück in die App
+    var relogin by rememberSaveable { mutableStateOf(false) }
+    val reloginTo: (String) -> Unit = { base ->
+        pendingUrl = base
+        relogin = true
+        screen = Screen.LOGIN
+    }
     val status by g.socket.status.collectAsState()
 
     // Schlüssel ungültig (z. B. in Home Assistant gelöscht) -> neu anmelden
@@ -113,18 +120,30 @@ fun AppRoot() {
         }
         Screen.LOGIN -> LoginScreen(
             base = pendingUrl.ifEmpty { g.prefs.baseUrl ?: "" },
-            onBack = { screen = Screen.SETUP },
+            onBack = {
+                if (relogin && g.prefs.isLoggedIn) {
+                    // Abgebrochen: alte Adresse und Anmeldung bleiben
+                    relogin = false
+                    pendingUrl = g.prefs.baseUrl ?: ""
+                    screen = Screen.SETTINGS
+                } else {
+                    screen = Screen.SETUP
+                }
+            },
             onDone = {
+                relogin = false
                 g.socket.reconnectNow()
+                de.digital7even.safehome.widget.SafeHomeWidgets.updateAll(ctx)
                 screen = if (g.prefs.onboarded) Screen.HOME else Screen.ONBOARDING
             },
         )
         Screen.ONBOARDING -> OnboardingScreen { screen = Screen.HOME }
-        Screen.HOME -> HomeScreen(onSettings = { screen = Screen.SETTINGS })
+        Screen.HOME -> HomeScreen(onSettings = { screen = Screen.SETTINGS }, onRelogin = reloginTo)
         Screen.SETTINGS -> SettingsScreen(
             onBack = { screen = Screen.HOME },
             onLoggedOut = { screen = Screen.SETUP },
             onLoud = { screen = Screen.LOUD },
+            onRelogin = reloginTo,
         )
         Screen.LOUD -> LoudSettingsScreen(onBack = { screen = Screen.SETTINGS })
     }
