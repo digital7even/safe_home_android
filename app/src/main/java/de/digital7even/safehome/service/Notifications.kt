@@ -28,6 +28,8 @@ object Notifications {
     /** Alarm mit eigenem Warnton (der Ton kommt von AlarmSound, der Kanal selbst ist still). */
     const val CH_LOUD = "alarm_loud"
     const val CH_LOUD_DND = "alarm_loud_dnd"
+    /** Vollbild-Meldung ohne Ton (Push-Benachrichtigungen ohne akustische Warnung). */
+    const val CH_SILENT = "alarm_fullscreen_silent"
     const val ID_SERVICE = 1
     const val ID_ALARM = 2
 
@@ -56,7 +58,14 @@ object Notifications {
             enableVibration(false)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
-        nm.createNotificationChannels(listOf(alarm, messages, service, loud))
+        val silent = NotificationChannel(CH_SILENT, ctx.getString(R.string.ch_silent), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.ch_silent_desc)
+            setSound(null, null)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 400, 200, 400)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannels(listOf(alarm, messages, service, loud, silent))
         ensureDndChannel(ctx)
     }
 
@@ -108,6 +117,42 @@ object Notifications {
         AlarmSound.start(ctx)
     }
 
+    /**
+     * Vollbild-Meldung ohne Ton – für die unter „Push-Benachrichtigungen“ gewählten Arten
+     * (z. B. Eingangsverzögerung), wenn für sie keine akustische Warnung eingestellt ist.
+     */
+    fun showSilent(ctx: Context, title: String, text: String, ongoing: Boolean = true) {
+        val b = NotificationCompat.Builder(ctx, CH_SILENT)
+            .setSmallIcon(R.drawable.ic_stat_safehome)
+            .setColor(0xFFEF2945.toInt())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(ongoing)
+            .setAutoCancel(!ongoing)
+            .setContentIntent(openAppIntent(ctx, true))
+            .setFullScreenIntent(openAppIntent(ctx, true), true)
+        post(ctx, null, ID_ALARM, b)
+    }
+
+    /** Ohne Vollbild: normale Meldung (für Arten, die unter „Push-Benachrichtigungen“ abgewählt sind). */
+    fun showPlain(ctx: Context, title: String, text: String) {
+        val b = NotificationCompat.Builder(ctx, CH_MESSAGES)
+            .setSmallIcon(R.drawable.ic_stat_safehome)
+            .setColor(0xFFEF2945.toInt())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(ctx, true))
+        post(ctx, null, ID_ALARM, b)
+    }
+
     fun openAppIntent(ctx: Context, alarm: Boolean = false): PendingIntent {
         val i = Intent(ctx, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -139,7 +184,9 @@ object Notifications {
             data.optJSONObject("push")?.optString("interruption-level") == "critical" ||
             data.optString("ttl") == "0"
         val title = event.optString("title").takeIf { it.isNotEmpty() } ?: "Safe Home"
-        val b = NotificationCompat.Builder(ctx, if (critical) CH_ALARM else CH_MESSAGES)
+        val loud = critical && AlarmSound.wanted(ctx, AlarmSound.T_CRITICAL)
+        val full = critical && (loud || AlarmSound.T_CRITICAL in ctx.graph.prefs.pushTypes)
+        val b = NotificationCompat.Builder(ctx, if (full) CH_SILENT else CH_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_safehome)
             .setColor(0xFF3B7BFF.toInt())
             .setContentTitle(title)
@@ -150,11 +197,8 @@ object Notifications {
             .setPriority(if (critical) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
             .setCategory(if (critical) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-        val loud = critical && AlarmSound.wanted(ctx, AlarmSound.T_CRITICAL)
-        if (critical) {
-            b.setFullScreenIntent(openAppIntent(ctx, true), true)
-            b.setColor(0xFFEF2945.toInt())
-        }
+        if (critical) b.setColor(0xFFEF2945.toInt())
+        if (full) b.setFullScreenIntent(openAppIntent(ctx, true), true)
         if (loud) {
             b.setChannelId(loudChannel(ctx)).setSilent(true)
             b.addAction(0, ctx.getString(R.string.loud_stop), stopSoundIntent(ctx))
@@ -168,8 +212,8 @@ object Notifications {
                 b.addAction(0, a.optString("title", id), NotificationActionReceiver.intent(ctx, id, a.optBoolean("authenticationRequired"), tag, title, message))
             }
         }
-        val notifId = if (critical) ID_ALARM else 0
-        val notifTag = if (critical) null else tag ?: "msg_${System.currentTimeMillis()}"
+        val notifId = if (full) ID_ALARM else 0
+        val notifTag = if (full) null else tag ?: "msg_${System.currentTimeMillis()}"
         post(ctx, notifTag, notifId, b)
         if (loud) AlarmSound.start(ctx)
         // Kamerabild nachladen (über die Anmeldung der App)
@@ -291,20 +335,32 @@ object AlarmNotifier {
         lastHousehold = now.household.toSet()
         if (newHousehold.isNotEmpty()) synchronized(acked) { acked.remove(AlarmSound.T_HOUSEHOLD) }
 
-        val loudNew = nowR.filter { r ->
-            AlarmSound.wanted(ctx, r, now) && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty())) && synchronized(acked) { r !in acked }
+        // Neu hinzugekommene Arten (in Reihenfolge: Einbruch, Teilbereich, Eingangsverzögerung, Haushalt)
+        val fresh = AlarmSound.ALL_TYPES.filter { r ->
+            r in nowR && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty()))
         }
+        val loudNew = fresh.filter { r -> AlarmSound.wanted(ctx, r, now) && synchronized(acked) { r !in acked } }
+        val pushTypes = g.prefs.pushTypes
+        val silentNew = fresh.filter { it in pushTypes && it !in loudNew }
         when {
+            // Akustische Warnung: Vollbild mit Warnton
             loudNew.isNotEmpty() -> {
                 val (title, text) = describe(ctx, now, loudNew.first())
                 Notifications.showLoud(ctx, title, text)
             }
-            // Alarm ohne gewählten Warnton: wie bisher Vollbild mit normalem Alarmton
-            now.isAlarm && before?.isAlarm != true -> Notifications.showAlarm(ctx, now)
+            // Push-Benachrichtigung: Vollbild ohne Ton (z. B. Eingangsverzögerung)
+            silentNew.isNotEmpty() && !AlarmSound.playing.value -> {
+                val (title, text) = describe(ctx, now, silentNew.first())
+                Notifications.showSilent(ctx, title, text)
+            }
+            // Abgewählt: nur eine normale Meldung, ohne Vollbild
+            fresh.isNotEmpty() && !AlarmSound.playing.value -> {
+                val (title, text) = describe(ctx, now, fresh.first())
+                Notifications.showPlain(ctx, title, text)
+            }
         }
-        // Alles vorbei -> Meldung und Ton weg
-        val loudActive = nowR.any { AlarmSound.wanted(ctx, it, now) }
-        if (!now.isAlarm && !loudActive && (before?.isAlarm == true || beforeR.isNotEmpty())) Notifications.cancelAlarm(ctx)
+        // Alles vorbei -> Meldung und Ton weg. Endet nur die Eingangsverzögerung mit Alarm, ersetzt die Alarm-Meldung sie.
+        if (nowR.isEmpty() && beforeR.isNotEmpty()) Notifications.cancelAlarm(ctx)
     }
 
     private fun describe(ctx: Context, a: Alarm, r: String): Pair<String, String> {

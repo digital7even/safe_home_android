@@ -114,29 +114,7 @@ fun LoudSettingsScreen(onBack: () -> Unit) {
                 if (loud) {
                     if (!push) Text(stringResource(R.string.loud_needs_push), color = SH.pending, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
                     Text(stringResource(R.string.loud_types), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
-                    val labels = mapOf(
-                        de.digital7even.safehome.service.AlarmSound.T_ALARM to R.string.loud_t_alarm,
-                        de.digital7even.safehome.service.AlarmSound.T_ZONE to R.string.loud_t_zone,
-                        de.digital7even.safehome.service.AlarmSound.T_PENDING to R.string.loud_t_pending,
-                        de.digital7even.safehome.service.AlarmSound.T_HOUSEHOLD to R.string.loud_t_household,
-                        de.digital7even.safehome.service.AlarmSound.T_CRITICAL to R.string.loud_t_critical,
-                    )
-                    for (t in de.digital7even.safehome.service.AlarmSound.ALL_TYPES) {
-                        val on = t in types
-                        Row(
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                types = if (on) types - t else types + t
-                                g.prefs.loudTypes = types
-                            },
-                        ) {
-                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = {
-                                types = if (on) types - t else types + t
-                                g.prefs.loudTypes = types
-                            })
-                            Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
-                        }
-                    }
+                    AlarmTypeChecklist(types) { types = it; g.prefs.loudTypes = it }
                     // Teilbereiche: immer oder nur in den gewählten Modi – und einzelne Teilbereiche abwählbar
                     if (de.digital7even.safehome.service.AlarmSound.T_ZONE in types) {
                         var zoneMode by remember { mutableStateOf(g.prefs.loudZoneMode) }

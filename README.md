@@ -49,12 +49,12 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 - **Einrichtung** – Titel und Inhalt legst du beim Hinzufügen fest, später per langem Druck → Einstellungen.
 - **Immer aktuell** – solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach; beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung. Abschaltbar in den Einstellungen der App (*Widgets live aktualisieren*).
 
-### Alarm-Benachrichtigungen
+### Push-Benachrichtigungen
 
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
-- **Alarm im Vollbild**, auch auf dem Sperrbildschirm – auch wenn Safe Home dieses Gerät gar nicht benachrichtigt.
-- **Warnton, auch im Stumm-Modus** – du legst fest, welche Alarme dazu zählen: Einbruch-Alarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Als Warnton wählst du einen der Wecktöne deines Telefons. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“. Alle Optionen stehen auf einer eigenen Seite, in den Einstellungen siehst du sie in einem Satz zusammengefasst.
+- **Im Vollbild, ohne Ton** – du wählst, welche Meldungen im Vollbild erscheinen: Einbruchalarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und Kritische Push-Benachrichtigungen. Auch auf dem Sperrbildschirm und auch, wenn Safe Home dieses Gerät gar nicht benachrichtigt.
+- **Akustische Warnungen, auch im Stumm-Modus** – du legst fest, welche Alarme zusätzlich einen Warnton bekommen: Einbruchalarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Als Warnton wählst du einen der Wecktöne deines Telefons. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“. Alle Optionen stehen auf einer eigenen Seite, in den Einstellungen siehst du sie in einem Satz zusammengefasst.
 - **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
 - **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
 
@@ -83,8 +83,8 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 
 1. **Adresse eingeben** – die Adresse deines Home Assistant, z. B. `https://mein-zuhause.duckdns.org` oder `http://192.168.1.10:8123`.
 2. **Anmelden** – Benutzername und Passwort deines Home-Assistant-Kontos, bei Bedarf der Zwei-Faktor-Code.
-3. **Gerät einrichten** – Name des Geräts festlegen und wählen, ob **Standort senden** und **Alarm-Benachrichtigungen** aktiv sein sollen. Die App fragt danach die nötigen Berechtigungen ab.
-4. **Push-Nachrichten von Safe Home** – in Safe Home unter *Benachrichtigungen* das neue Gerät anhaken. (Den Alarm im Vollbild zeigt die App bei eingeschalteten Alarm-Benachrichtigungen auch ohne diesen Schritt.)
+3. **Gerät einrichten** – Name des Geräts festlegen und wählen, ob **Standort senden** und **Push-Benachrichtigungen** aktiv sein sollen. Die App fragt danach die nötigen Berechtigungen ab.
+4. **Push-Nachrichten von Safe Home** – in Safe Home unter *Benachrichtigungen* das neue Gerät anhaken. (Den Alarm im Vollbild zeigt die App bei eingeschalteten Push-Benachrichtigungen auch ohne diesen Schritt.)
 5. **Widgets** – auf dem Startbildschirm lange drücken → *Widgets* → *Safe Home*.
 
 Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den Einstellungen der App.
@@ -105,12 +105,12 @@ Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den 
 | Vollbild-Benachrichtigung | Alarm über dem Sperrbildschirm |
 | Zugriff auf „Nicht stören“ (optional) | Warnton auch bei „Nicht stören“ – nur für die Dauer des Alarms |
 | Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort senden* an ist |
-| Dienst im Vordergrund | Verbindung für Alarm-Benachrichtigungen und Widgets – nur, wenn eingeschaltet |
-| Start nach dem Hochfahren | Alarm-Benachrichtigungen, Widgets und Anwesenheit nach einem Neustart fortsetzen |
+| Dienst im Vordergrund | Verbindung für Push-Benachrichtigungen und Widgets – nur, wenn eingeschaltet |
+| Start nach dem Hochfahren | Push-Benachrichtigungen, Widgets und Anwesenheit nach einem Neustart fortsetzen |
 
 ## Häufige Fragen
 
-**Die Alarm-Benachrichtigungen kommen verspätet oder gar nicht.**
+**Die Push-Benachrichtigungen kommen verspätet oder gar nicht.**
 Manche Hersteller beenden Apps im Hintergrund sehr streng. Nimm Safe Home in den Einstellungen der App von der Akku-Optimierung aus – die App weist dich darauf hin.
 
 **Die Anwesenheit erkennt mein Kommen und Gehen nicht.**

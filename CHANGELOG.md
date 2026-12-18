@@ -2,6 +2,16 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.16.0 – Push-Benachrichtigungen und Akustische Warnungen getrennt
+
+### Behoben
+- **Vollbild-Meldungen ohne Ton kamen nicht an** (z. B. Eingangsverzögerung): Die App zeigte eine Vollbild-Meldung bisher nur, wenn für die Art ein Warnton eingestellt war – oder beim Einbruchalarm. Für alles andere gab es gar keine Meldung. Jetzt gibt es dafür einen eigenen Kanal *Vollbild ohne Ton*.
+
+### Geändert
+- **Push-Benachrichtigungen** (bisher *Alarm-Benachrichtigungen*): enthält alles rund um Push – Dauerverbindung, Berechtigungen und neu die Auswahl **Im Vollbild anzeigen**: Einbruchalarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und Kritische Push-Benachrichtigungen. Gewählte Arten erscheinen im Vollbild **ohne Ton**, abgewählte als normale Benachrichtigung.
+- **Akustische Warnungen** (bisher *Warnton im Vollbild*): dieselbe Auswahl von Einbruchalarm bis Kritische Push-Benachrichtigungen. Gewählte Arten erscheinen im Vollbild **mit Warnton** – auch im Stumm-Modus. Modi, Zeitraum, Ton und Vibration bleiben wie bisher.
+- Kritische Push-Nachrichten von Safe Home klingeln nicht mehr über den Kanal *Alarm*, sondern folgen diesen beiden Einstellungen.
+
 ## 0.15.0 – Server-Adresse ändern
 
 ### Neu

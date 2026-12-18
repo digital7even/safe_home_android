@@ -237,8 +237,8 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
                 }
             }
 
-            // ------------------------------------------------------------ Alarm-Benachrichtigungen (Variante A, abschaltbar)
-            ShCard(title = stringResource(R.string.notifications)) {
+            // ------------------------------------------------------------ Push-Benachrichtigungen (Dauerverbindung, Vollbild ohne Ton)
+            ShCard(title = stringResource(R.string.push_title)) {
                 OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.opt_push), stringResource(R.string.opt_push_text), push) { on ->
                     push = on
                     g.prefs.pushEnabled = on
@@ -276,6 +276,10 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
                             }
                         }
                     }
+                    var pushTypes by remember { mutableStateOf(g.prefs.pushTypes) }
+                    Text(stringResource(R.string.push_types), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+                    AlarmTypeChecklist(pushTypes) { pushTypes = it; g.prefs.pushTypes = it }
+                    Text(stringResource(R.string.push_types_hint), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                     Text(stringResource(R.string.hint_push_safe_home, g.prefs.deviceName), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 } else {
                     Text(stringResource(R.string.push_off_text), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
@@ -402,4 +406,27 @@ fun loudSummary(ctx: android.content.Context): String {
     } ?: ctx.getString(R.string.loud_s_default_tone)
     parts += "„$title“"
     return parts.joinToString(" · ")
+}
+
+/** Auswahl der Alarmarten – Einbruchalarm bis Kritische Push-Benachrichtigungen. */
+@Composable
+internal fun AlarmTypeChecklist(selected: Set<String>, onChange: (Set<String>) -> Unit) {
+    val S = de.digital7even.safehome.service.AlarmSound
+    val labels = mapOf(
+        S.T_ALARM to R.string.loud_t_alarm,
+        S.T_ZONE to R.string.loud_t_zone,
+        S.T_PENDING to R.string.loud_t_pending,
+        S.T_HOUSEHOLD to R.string.loud_t_household,
+        S.T_CRITICAL to R.string.loud_t_critical,
+    )
+    for (t in S.ALL_TYPES) {
+        val on = t in selected
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { onChange(if (on) selected - t else selected + t) },
+        ) {
+            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = { onChange(if (on) selected - t else selected + t) })
+            Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
+        }
+    }
 }

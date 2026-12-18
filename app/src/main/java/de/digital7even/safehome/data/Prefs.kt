@@ -98,6 +98,11 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putBoolean("loud_enabled", v).apply()
 
     /** Welche Alarme den Warnton auslösen (siehe AlarmSound.T_*). */
+    /** Push-Benachrichtigungen: diese Arten erscheinen im Vollbild (ohne Ton, außer bei „Akustische Warnungen“). */
+    var pushTypes: Set<String>
+        get() = sp.getStringSet("push_types", null) ?: de.digital7even.safehome.service.AlarmSound.ALL_TYPES.toSet()
+        set(v) = sp.edit().putStringSet("push_types", v).apply()
+
     var loudTypes: Set<String>
         get() = sp.getStringSet("loud_types", null) ?: de.digital7even.safehome.service.AlarmSound.DEFAULT_TYPES
         set(v) = sp.edit().putStringSet("loud_types", v).apply()
