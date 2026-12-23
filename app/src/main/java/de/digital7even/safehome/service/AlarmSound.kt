@@ -102,6 +102,24 @@ object AlarmSound {
         null
     }
 
+    /**
+     * Einmalig ab Android 15: den von älteren App-Versionen versehentlich eingeschalteten eigenen
+     * „Nicht stören“-Modus der App ausschalten. Betrifft nur diesen Modus, nicht das „Nicht stören“ des Nutzers.
+     */
+    fun releaseStuckDnd(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 35) return
+        val sp = ctx.getSharedPreferences("safe_home_fix", Context.MODE_PRIVATE)
+        if (sp.getBoolean("dnd_released", false)) return
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        if (!nm.isNotificationPolicyAccessGranted) return
+        try {
+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+            sp.edit().putBoolean("dnd_released", true).apply()
+        } catch (e: Exception) {
+            Log.w("SafeHome", "release dnd", e)
+        }
+    }
+
     fun hasDndAccess(ctx: Context): Boolean =
         ctx.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
 
@@ -118,8 +136,11 @@ object AlarmSound {
                 .apply { acquire(MAX_MS + 5_000) }
         } catch (_: Exception) {
         }
-        // „Nicht stören“ für die Dauer des Alarms aufheben – nur mit Freigabe
-        if (p.loudOverrideSilent && nm != null && nm.isNotificationPolicyAccessGranted) {
+        // „Nicht stören“ für die Dauer des Alarms aufheben – nur mit Freigabe und nur bis Android 14.
+        // Ab Android 15 schaltet setInterruptionFilter nicht mehr das globale „Nicht stören“, sondern einen
+        // eigenen Modus der App – das Zurückstellen hätte „Nicht stören“ dauerhaft eingeschaltet.
+        // Nötig ist es dort nicht: Der Ton läuft über „Wecker“, der Kanal darf „Nicht stören“ übergehen.
+        if (p.loudOverrideSilent && Build.VERSION.SDK_INT < 35 && nm != null && nm.isNotificationPolicyAccessGranted) {
             try {
                 val f = nm.currentInterruptionFilter
                 if (f != NotificationManager.INTERRUPTION_FILTER_ALL) {

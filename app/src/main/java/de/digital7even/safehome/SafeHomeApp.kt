@@ -69,6 +69,7 @@ class SafeHomeApp : Application() {
         super.onCreate()
         graph = Graph(this)
         Notifications.createChannels(this)
+        de.digital7even.safehome.service.AlarmSound.releaseStuckDnd(this)
         graph.resumeBackground()
     }
 }

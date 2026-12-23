@@ -2,6 +2,15 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.17.0 – „Nicht stören“ wurde ungewollt eingeschaltet
+
+### Behoben
+- **Die App schaltete auf Android 15 und neuer immer wieder „Nicht stören“ ein.** Mit der Option *Stumm-Modus und „Nicht stören“ übergehen* merkte sich die App beim Warnton den „Nicht stören“-Zustand und stellte ihn danach wieder her. Seit Android 15 dürfen Apps das globale „Nicht stören“ aber nicht mehr ändern. Der Aufruf schaltete stattdessen einen eigenen „Nicht stören“-Modus der App ein, der danach aktiv blieb.
+  - Auf Android 15 und neuer fasst die App „Nicht stören“ jetzt nicht mehr an. Der Warnton kommt trotzdem durch: Er läuft über den Kanal „Wecker“, und der Kanal *Alarm mit Warnton* darf „Nicht stören“ übergehen.
+  - Die Lautstärke wird weiterhin für die Dauer des Alarms auf Maximum gestellt und danach zurückgesetzt.
+  - Beim ersten Start nach dem Update schaltet die App einen hängengebliebenen eigenen Modus einmal ab. Dein eigenes „Nicht stören“ bleibt unberührt.
+  - Bis Android 14 bleibt alles wie bisher.
+
 ## 0.16.0 – Push-Benachrichtigungen und Akustische Warnungen getrennt
 
 ### Behoben
