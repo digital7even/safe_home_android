@@ -231,7 +231,7 @@ fun AlarmCard(
             if (!calm) Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (calm) stringResource(R.string.house_state, stringResource(tone.label)) else stringResource(tone.label),
+                    if (calm) stringResource(R.string.house_state, MainArea.name(LocalContext.current, alarm.mainArea), stringResource(tone.label)) else stringResource(tone.label),
                     color = if (isAlarm) c.alarmText else SH.text,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -321,7 +321,7 @@ fun AlarmCard(
         if (alarm.zones.isNotEmpty()) {
             Section(stringResource(R.string.zones), null, c) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    alarm.zones.forEach { z -> ZoneRow(z, now, c, onConfigureZone?.let { f -> { f(z) } }) { act -> onZone(z, act) } }
+                    alarm.zones.forEach { z -> ZoneRow(z, alarm.mainArea, now, c, onConfigureZone?.let { f -> { f(z) } }) { act -> onZone(z, act) } }
                 }
             }
         }
@@ -765,7 +765,7 @@ private fun ZoneSwitch(armed: Boolean, label: String, actionLabel: String, onCli
 
 /** Zeile eines Teilbereichs (wie .zrow): blinkender Punkt, Name, Zustand mit Countdown, passende Tasten. */
 @Composable
-private fun ZoneRow(z: Zone, now: Long, c: CardColors, onConfigure: (() -> Unit)?, onAction: (String) -> Unit) {
+private fun ZoneRow(z: Zone, mainArea: String?, now: Long, c: CardColors, onConfigure: (() -> Unit)?, onAction: (String) -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val tc = zoneTone(z.state)
     val (bg, border) = when (z.state) {
@@ -811,7 +811,7 @@ private fun ZoneRow(z: Zone, now: Long, c: CardColors, onConfigure: (() -> Unit)
             // In Ruhe: wer den Teilbereich schaltet. Den Zustand zeigt der Knopf rechts.
             val calm = z.state == "disarmed" || z.state.startsWith("armed")
             val how = listOfNotNull(
-                if (!z.follow.isNullOrEmpty()) stringResource(R.string.zone_with_house) else null,
+                if (!z.follow.isNullOrEmpty()) MainArea.follows(LocalContext.current, mainArea) else null,
                 z.schedule?.let { stringResource(R.string.schedule) + " " + it },
                 if (z.ownPersons) stringResource(R.string.zone_persons) else null,
             )

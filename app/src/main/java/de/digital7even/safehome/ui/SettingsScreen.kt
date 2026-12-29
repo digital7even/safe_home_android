@@ -300,11 +300,11 @@ fun AccountSettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onRelogin
                 Text(stringResource(R.string.admin_settings), color = SH.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.admin_settings_text), color = SH.muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
                 for ((page, icon, label) in listOf(
-                    Triple("house", Icons.Rounded.Home, R.string.adm_house),
-                    Triple("zones", Icons.Rounded.Lock, R.string.zones),
-                    Triple("messages", Icons.Rounded.NotificationsActive, R.string.adm_messages),
-                    Triple("people", Icons.Rounded.Person, R.string.adm_people),
-                    Triple("overview", Icons.Rounded.Security, R.string.adm_overview),
+                    Triple("house", Icons.Rounded.Home, MainArea.name(ctx, state.selected?.mainArea)),
+                    Triple("zones", Icons.Rounded.Lock, stringResource(R.string.zones)),
+                    Triple("messages", Icons.Rounded.NotificationsActive, stringResource(R.string.adm_messages)),
+                    Triple("people", Icons.Rounded.Person, stringResource(R.string.adm_people)),
+                    Triple("overview", Icons.Rounded.Security, stringResource(R.string.adm_overview)),
                 )) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -316,7 +316,7 @@ fun AccountSettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onRelogin
                     ) {
                         Icon(icon, null, tint = SH.accent, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(label), color = SH.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(label, color = SH.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = SH.muted)
                     }
                 }

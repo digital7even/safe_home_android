@@ -20,24 +20,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import json, os, re, subprocess
+          import json, os, subprocess, sys
+          sys.path.insert(0, ".github/scripts")
+          from notes import build
           repo = os.environ["GITHUB_REPOSITORY"]
           text = open("CHANGELOG.md", encoding="utf-8").read()
           rels = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases?per_page=100"]))
+          tags = [r["tag_name"] for r in rels]
           for r in rels:
               ver = r["tag_name"].lstrip("v")
-              m = re.search(r"^## " + re.escape(ver) + r"\b.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
-              if not m:
+              res = build(text, ver, tags, repo) if ver.count(".") == 2 else None
+              if res is None:
                   continue
-              t = re.search(r"^## " + re.escape(ver) + r"\b\s*[–-]?\s*(.*)$", text, re.M)
-              name = f"Safe Home {ver}" + (f" – {t.group(1).strip()}" if t and t.group(1).strip() else "")
-              body = m.group(1).strip().replace("### ", "#### ")
-              body += (
-                  "\n\n---\n\n"
-                  f"**Installation:** `SafeHome-{ver}.apk` herunterladen, auf dem Handy öffnen und die Installation erlauben. "
-                  "Ein Update lässt sich direkt über die installierte Version spielen – deine Anmeldung und Einstellungen bleiben erhalten.\n\n"
-                  f"Alle Änderungen: [CHANGELOG.md](https://github.com/{repo}/blob/main/CHANGELOG.md)"
-              )
+              name, body = res
               if r.get("name") == name and (r.get("body") or "").strip() == body.strip():
                   continue
               subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{repo}/releases/{r['id']}", "-f", f"name={name}", "-f", f"body={body}", "--silent"], check=True)

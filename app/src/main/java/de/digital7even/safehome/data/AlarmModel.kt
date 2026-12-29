@@ -80,6 +80,8 @@ data class Alarm(
     val autoArmPending: Boolean = false,
     /** Zeitfenster für den akustischen Alarm aus Safe Home (aktiv, von, bis – „HH:MM“), ab Safe Home 1.24.0. */
     val sirenWindow: Triple<Boolean, String, String>? = null,
+    /** Name des Hauptbereichs: „house“, „apartment“ oder ein eigener Name (ab Safe Home 1.32.0), siehe MainArea. */
+    val mainArea: String? = null,
     /** Anzahl überwachter Sensoren (Unterwegs ∪ Nacht) – wie „x überwacht“ auf der Karte. */
     val monitored: Int = 0,
     /** „Was passiert als Nächstes?“ (ab Safe Home 1.27.0) */
@@ -233,6 +235,7 @@ object AlarmParser {
             mode = a.optString("mode").takeIf { it.isNotEmpty() && it != "null" },
             autoArmPending = a.optBoolean("auto_arm_pending", false),
             monitored = (strList(a.optJSONArray("away_sensors")) + strList(a.optJSONArray("night_sensors")) + zones.flatMap { it.sensorIds }).toSet().size,
+            mainArea = a.optString("main_area").takeIf { it.isNotEmpty() && it != "null" },
             sirenWindow = a.optJSONObject("siren_window")?.let { Triple(it.optBoolean("enabled"), it.optString("start", "00:00"), it.optString("end", "00:00")) },
             nextEvent = a.optJSONObject("next_event")?.optString("text")?.takeIf { it.isNotEmpty() && it != "null" },
             reports = reports,

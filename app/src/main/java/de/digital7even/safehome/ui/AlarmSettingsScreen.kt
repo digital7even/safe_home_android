@@ -70,6 +70,7 @@ import de.digital7even.safehome.service.Notifications
 fun AlarmSettingsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val g = ctx.graph
+    val state by g.repo.state.collectAsState()
     var push by remember { mutableStateOf(g.prefs.pushEnabled) }
     var fine by remember { mutableStateOf(false) }
     val levels = remember { mutableStateMapOf<String, Int>().apply { AlarmSound.ALL_TYPES.forEach { put(it, g.prefs.alarmLevel(it)) } } }
@@ -128,16 +129,16 @@ fun AlarmSettingsScreen(onBack: () -> Unit) {
         }
 
         val names = mapOf(
-            AlarmSound.T_ALARM to R.string.ev_alarm,
-            AlarmSound.T_ZONE to R.string.ev_zone,
-            AlarmSound.T_PENDING to R.string.ev_pending,
-            AlarmSound.T_HOUSEHOLD to R.string.ev_household,
-            AlarmSound.T_CRITICAL to R.string.ev_critical,
+            AlarmSound.T_ALARM to MainArea.breakIn(ctx, state.selected?.mainArea),
+            AlarmSound.T_ZONE to stringResource(R.string.ev_zone),
+            AlarmSound.T_PENDING to stringResource(R.string.ev_pending),
+            AlarmSound.T_HOUSEHOLD to stringResource(R.string.ev_household),
+            AlarmSound.T_CRITICAL to stringResource(R.string.ev_critical),
         )
         for (t in AlarmSound.ALL_TYPES) {
             val level = levels[t] ?: 1
             ShCard {
-                Text(stringResource(names.getValue(t)), color = SH.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
+                Text(names.getValue(t), color = SH.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
                 LevelPicker(level) { v ->
                     levels[t] = v
                     g.prefs.setAlarmLevel(t, v)
@@ -246,7 +247,7 @@ private fun FineSettings(tick: Int, onDisable: () -> Unit) {
     var vibrate by remember { mutableStateOf(g.prefs.loudVibrate) }
     var sound by remember { mutableStateOf(g.prefs.loudSound) }
 
-    ChipGroup(stringResource(R.string.fine_modes)) {
+    ChipGroup(MainArea.toneModes(ctx, state.selected?.mainArea)) {
         for ((m, label) in listOf("disarmed" to R.string.mode_home, "away" to R.string.mode_away, "night" to R.string.mode_night)) {
             PickChip(stringResource(label), m in modes) {
                 modes = if (m in modes) modes - m else modes + m

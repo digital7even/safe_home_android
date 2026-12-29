@@ -2,6 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.20.0 – Haus, Wohnung oder dein eigener Name
+
+Passend zu Safe Home 1.32.0.
+
+### Neu
+- **Du bestimmst, wie dein Hauptbereich heißt:** *Haus*, *Wohnung* oder ein eigener Name, z. B. *Büro*. Die App übernimmt den Namen aus Safe Home. Einstellen kannst du ihn als Admin unter *Einstellungen → Konto und Verbindung → Haus → Wie heißt dieser Bereich?*. Ohne Auswahl heißt er *Haus*.
+
 ## 0.19.0 – „Haus“ heißt jetzt „Wohnung“
 
 Passend zu Safe Home 1.31.0.

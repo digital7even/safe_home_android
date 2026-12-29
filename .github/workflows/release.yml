@@ -1,0 +1,22 @@
+name: Jetzt veröffentlichen
+
+# Von Hand starten: Actions → „Jetzt veröffentlichen“ → Run workflow.
+# Baut die Version, die gerade im Repository liegt, und veröffentlicht sie als Release.
+on:
+  workflow_dispatch:
+    inputs:
+      nur_pruefen:
+        description: "Nur prüfen, nichts veröffentlichen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Bauen und veröffentlichen
+    uses: ./.github/workflows/build.yml
+    with:
+      release: ${{ !inputs.nur_pruefen }}
+    secrets: inherit

@@ -210,8 +210,6 @@
     <string name="connected_to">Connected to %1$s</string>
     <string name="signed_in_as">Signed in as %1$s</string>
     <string name="auto_sensors">Automation and sensors</string>
-    <string name="house_state">House: %1$s</string>
-    <string name="zone_with_house">Follows the house</string>
     <string name="zone_by_hand">You switch it yourself</string>
     <string name="zone_persons">Own people</string>
     <string name="set_alarms">Alarms on this phone</string>
@@ -228,7 +226,6 @@
     <string name="alarms_ready">All set, alarms will arrive</string>
     <string name="alarms_missing">To make sure alarms arrive:</string>
     <string name="alarms_legend">Message: normal notification. Full: large on the lock screen, without sound. Sound: full screen with a warning tone until you stop it.</string>
-    <string name="ev_alarm">Break-in at the house</string>
     <string name="ev_zone">Break-in in a partition</string>
     <string name="ev_pending">Someone is coming home (please disarm)</string>
     <string name="ev_household">Water and household</string>
@@ -243,7 +240,6 @@
     <string name="fine_text">When it gets loud, silent mode, vibration and tone</string>
     <string name="fine_change">Change</string>
     <string name="fine_done">Done</string>
-    <string name="fine_modes">Tone only when the house is set to</string>
     <string name="fine_zones">Tone for these partitions</string>
     <string name="fine_zone_modes">Partitions only in these modes</string>
     <string name="fine_zone_modes_text">Off: partitions always sound the tone.</string>
@@ -252,7 +248,6 @@
     <string name="fine_receive">Receive alarms on this phone</string>
     <string name="fine_receive_text">Keeps a connection in the background. Off: nothing arrives anymore.</string>
     <string name="adm_overview">Overview</string>
-    <string name="adm_house">House</string>
     <string name="adm_messages">Messages</string>
     <string name="adm_people">People and PINs</string>
     <string name="saved">Saved</string>
@@ -260,4 +255,16 @@
     <string name="unsaved_text">You have not saved yet.</string>
     <string name="unsaved_discard">Discard</string>
     <string name="unsaved_stay">Keep editing</string>
+    <string name="area_house">House</string>
+    <string name="area_apartment">Apartment</string>
+    <string name="house_state">%1$s: %2$s</string>
+    <string name="zone_with_house">Follows the house</string>
+    <string name="zone_with_apartment">Follows the apartment</string>
+    <string name="zone_with_own">Follows %1$s</string>
+    <string name="ev_alarm_house">Break-in at the house</string>
+    <string name="ev_alarm_apartment">Break-in at the apartment</string>
+    <string name="ev_alarm_own">Break-in: %1$s</string>
+    <string name="fine_modes_house">Tone only when the house is set to</string>
+    <string name="fine_modes_apartment">Tone only when the apartment is set to</string>
+    <string name="fine_modes_own">Tone only when %1$s is set to</string>
 </resources>

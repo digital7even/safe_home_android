@@ -1,18 +1,24 @@
 name: Build APK
 
+# Baut und prüft die App bei jeder Änderung. Veröffentlicht wird nur über „Jetzt veröffentlichen“ (release.yml).
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: "Als Release veröffentlichen"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !inputs.release }}
 
 jobs:
   build:
@@ -28,8 +34,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Version
+        run: echo "APP_VERSION=$(cat VERSION)" >> $GITHUB_ENV
+
+      - name: Version prüfen
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "APP_VERSION=${GITHUB_REF_NAME}" >> $GITHUB_ENV; else echo "APP_VERSION=$(cat VERSION)" >> $GITHUB_ENV; fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "::error::Bitte den Branch „main“ auswählen."; exit 1; fi
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$APP_VERSION" --silent 2>/dev/null; then
+            echo "::error::Version $APP_VERSION ist schon veröffentlicht. Es liegt keine neue Version bereit."
+            exit 1
+          fi
 
       # Fester Signaturschlüssel aus den Repository-Secrets – nur so lassen sich Updates über die installierte App spielen
       - name: Signing key
@@ -82,34 +98,30 @@ jobs:
         with:
           name: SafeHome-${{ env.APP_VERSION }}
           path: out/*.apk
-          retention-days: 3
+          retention-days: 7
 
-      # Versionshinweise für dieses Release aus CHANGELOG.md (Abschnitt der aktuellen Version)
+      # Versionshinweise aus CHANGELOG.md – alles seit der letzten veröffentlichten Version
       - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
           python3 - <<'PY'
-          import os, re
-          ver = os.environ["APP_VERSION_PLAIN"]
-          text = open("CHANGELOG.md", encoding="utf-8").read()
-          m = re.search(r"^## " + re.escape(ver) + r"\b.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
-          title = re.search(r"^## " + re.escape(ver) + r"\b\s*[–-]?\s*(.*)$", text, re.M)
-          body = m.group(1).strip() if m else "Fehlerbehebungen und Verbesserungen."
-          name = f"Safe Home {ver}" + (f" – {title.group(1).strip()}" if title and title.group(1).strip() else "")
-          body = body.replace("### ", "#### ")
-          body += (
-              "\n\n---\n\n"
-              f"**Installation:** `SafeHome-{ver}.apk` herunterladen, auf dem Handy öffnen und die Installation erlauben. "
-              "Ein Update lässt sich direkt über die installierte Version spielen – deine Anmeldung und Einstellungen bleiben erhalten.\n\n"
-              f"Alle Änderungen: [CHANGELOG.md](https://github.com/{os.environ['GITHUB_REPOSITORY']}/blob/main/CHANGELOG.md)"
-          )
-          open("release_notes.md", "w", encoding="utf-8").write(body)
-          with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write(f"RELEASE_NAME={name}\n")
+          import json, os, sys
+          sys.path.insert(0, ".github/scripts")
+          from notes import build
+          tags = [r["tag_name"] for r in json.load(open(os.environ["RUNNER_TEMP"] + "/releases.json"))]
+          res = build(open("CHANGELOG.md", encoding="utf-8").read(), os.environ["APP_VERSION"], tags, os.environ["GITHUB_REPOSITORY"])
+          if res is None:
+              sys.exit("::error::In CHANGELOG.md fehlt der Abschnitt zu " + os.environ["APP_VERSION"])
+          open("release_notes.md", "w", encoding="utf-8").write(res[1])
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write(f"RELEASE_NAME={res[0]}\n")
           PY
 
-      # Release für die Version aus VERSION – das Tag legt GitHub selbst an. Neue Builds derselben Version ersetzen die APK.
+      # Nur über „Jetzt veröffentlichen“ – das Tag legt GitHub selbst an
       - name: GitHub Release
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        if: inputs.release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.APP_VERSION_PLAIN }}
@@ -117,5 +129,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: out/*.apk
           make_latest: true
-          overwrite_files: true
           body_path: release_notes.md
