@@ -2,6 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.21.0 – Modusknöpfe bleiben ruhig stehen
+
+### Behoben
+- **Zuhause, Unterwegs, Nacht:** Beim Tippen sprangen die Knöpfe nach unten oder oben, weil darüber der Ring und weitere Zeilen plötzlich auftauchten. Die Knöpfe bleiben jetzt an ihrem Platz, und die Farbe gleitet wieder sichtbar von einem Knopf zum anderen.
+- **Ring und Countdown** blenden weich ein und aus.
+- Die Taste zum sofortigen Scharfschalten steht jetzt unter den drei Knöpfen.
+
 ## 0.20.1 – Update lässt sich wieder installieren
 
 ### Behoben

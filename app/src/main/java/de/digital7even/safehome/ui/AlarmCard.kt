@@ -1,6 +1,15 @@
 package de.digital7even.safehome.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -220,15 +229,30 @@ fun AlarmCard(
         val left = if (counting && until != null) ((until - now + 999) / 1000).coerceAtLeast(0) else 0
         // In Ruhe ein Satz („Haus: Zuhause“), der Ring erscheint nur, wenn etwas läuft (Countdown, Alarm)
         val calm = alarm.state in listOf("disarmed", "armed_away", "armed_night")
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = if (calm) 24.dp else 20.dp, bottom = 16.dp)) {
-            if (!calm) StatusRing(
-                color = if (red) SH.alarmText else toneColor,
-                icon = tone.icon,
-                progress = if (counting) (left.toFloat() / alarm.delayTotal).coerceIn(0f, 1f) else null,
-                shake = isAlarm,
-                trackColor = if (red) Color(0x1FFFFFFF) else Color(0x14FFFFFF),
-            )
-            if (!calm) Spacer(Modifier.width(18.dp))
+        // Die Zeile ist immer so hoch wie der Ring: Die Modusknöpfe darunter bleiben beim Umschalten an ihrem Platz
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp, bottom = 12.dp)
+                .animateContentSize(tween(200))
+                .heightIn(min = 104.dp),
+        ) {
+            AnimatedVisibility(
+                visible = !calm,
+                enter = fadeIn(tween(250)) + expandHorizontally(tween(250)),
+                exit = fadeOut(tween(200)) + shrinkHorizontally(tween(250)),
+            ) {
+                Box(Modifier.padding(end = 18.dp)) {
+                    StatusRing(
+                        color = if (red) SH.alarmText else toneColor,
+                        icon = tone.icon,
+                        progress = if (counting) (left.toFloat() / alarm.delayTotal).coerceIn(0f, 1f) else null,
+                        shake = isAlarm,
+                        trackColor = if (red) Color(0x1FFFFFFF) else Color(0x14FFFFFF),
+                    )
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     if (calm) stringResource(R.string.house_state, MainArea.name(LocalContext.current, alarm.mainArea), stringResource(tone.label)) else stringResource(tone.label),
@@ -275,29 +299,6 @@ fun AlarmCard(
             alarm.state == "pending" -> Row(modifier = Modifier.padding(bottom = 12.dp)) {
                 BigButton(ShIcons.home, stringResource(R.string.disarm_now), BigStyle.Solid, Modifier.weight(1f)) { onMode("disarm") }
             }
-            alarm.state == "arming" -> Row(modifier = Modifier.padding(bottom = 12.dp)) {
-                BigButton(if (alarm.armingTarget == "night") ShIcons.night else ShIcons.away, stringResource(R.string.arm_now), BigStyle.Arm, Modifier.weight(1f), onSkip)
-            }
-        }
-
-        // ---------------------------------------------------------------- Was passiert als Nächstes? In Ruhe steht es schon unter dem Zustand
-        alarm.nextEvent?.takeIf { !calm }?.let { nx ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(c.surface)
-                    .border(1.dp, c.line, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
-            ) {
-                Icon(ShIcons.clock, null, tint = c.muted, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.next_up).uppercase(), color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                Spacer(Modifier.width(8.dp))
-                Text(nx, color = SH.text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
         }
 
         // ---------------------------------------------------------------- Moduswahl (wie .modes)
@@ -309,6 +310,45 @@ fun AlarmCard(
             ModeButton("disarm", ShIcons.home, stringResource(R.string.mode_home), alarm.state == "disarmed", true, c, Modifier.weight(1f)) { onMode("disarm") }
             ModeButton("away", ShIcons.away, stringResource(R.string.mode_away), isAway, !isAlarm, c, Modifier.weight(1f)) { onMode("away") }
             ModeButton("night", ShIcons.night, stringResource(R.string.mode_night), isNight, !isAlarm, c, Modifier.weight(1f)) { onMode("night") }
+        }
+
+        // ---------------------------------------------------------------- Während des Scharfschaltens: „Jetzt scharf“ – unter den Modi, damit diese nicht verrutschen
+        var lastTarget by remember { mutableStateOf(alarm.armingTarget) }
+        if (alarm.armingTarget != null && alarm.armingTarget != lastTarget) lastTarget = alarm.armingTarget
+        AnimatedVisibility(
+            visible = alarm.state == "arming",
+            enter = fadeIn(tween(250)) + expandVertically(tween(250)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250)),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                BigButton(if (lastTarget == "night") ShIcons.night else ShIcons.away, stringResource(R.string.arm_now), BigStyle.Arm, Modifier.weight(1f), onSkip)
+            }
+        }
+
+        // ---------------------------------------------------------------- Was passiert als Nächstes? In Ruhe steht es schon unter dem Zustand
+        var lastNext by remember { mutableStateOf(alarm.nextEvent) }
+        if (alarm.nextEvent != null && alarm.nextEvent != lastNext) lastNext = alarm.nextEvent
+        AnimatedVisibility(
+            visible = !calm && alarm.nextEvent != null,
+            enter = fadeIn(tween(250)) + expandVertically(tween(250)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250)),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(c.surface)
+                    .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+            ) {
+                Icon(ShIcons.clock, null, tint = c.muted, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.next_up).uppercase(), color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(lastNext.orEmpty(), color = SH.text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
 
         // ---------------------------------------------------------------- Panik (wie .panic – gestrichelter Rand, 2 s halten)
