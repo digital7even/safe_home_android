@@ -3,11 +3,9 @@ package de.digital7even.safehome.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -66,6 +64,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -229,21 +229,20 @@ fun AlarmCard(
         val left = if (counting && until != null) ((until - now + 999) / 1000).coerceAtLeast(0) else 0
         // In Ruhe ein Satz („Haus: Zuhause“), der Ring erscheint nur, wenn etwas läuft (Countdown, Alarm)
         val calm = alarm.state in listOf("disarmed", "armed_away", "armed_night")
-        // Die Zeile ist immer so hoch wie der Ring: Die Modusknöpfe darunter bleiben beim Umschalten an ihrem Platz
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // Mindestens so hoch wie der Ring: Die Modusknöpfe darunter bleiben beim Umschalten an ihrem Platz.
+        // Der Text bekommt sofort seine endgültige Breite und wird nur verschoben – so bricht er unterwegs nicht um.
+        val ringSpace = 122.dp
+        val ringIn by animateFloatAsState(if (calm) 0f else 1f, tween(250), label = "ringIn")
+        Box(
+            contentAlignment = Alignment.CenterStart,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp, bottom = 12.dp)
                 .animateContentSize(tween(200))
                 .heightIn(min = 104.dp),
         ) {
-            AnimatedVisibility(
-                visible = !calm,
-                enter = fadeIn(tween(250)) + expandHorizontally(tween(250)),
-                exit = fadeOut(tween(200)) + shrinkHorizontally(tween(250)),
-            ) {
-                Box(Modifier.padding(end = 18.dp)) {
+            if (!calm || ringIn > 0.01f) {
+                Box(Modifier.alpha(ringIn).scale(0.85f + 0.15f * ringIn)) {
                     StatusRing(
                         color = if (red) SH.alarmText else toneColor,
                         icon = tone.icon,
@@ -253,7 +252,12 @@ fun AlarmCard(
                     )
                 }
             }
-            Column(Modifier.weight(1f)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = if (calm) 0.dp else ringSpace)
+                    .graphicsLayer { translationX = (ringIn - (if (calm) 0f else 1f)) * ringSpace.toPx() },
+            ) {
                 Text(
                     if (calm) stringResource(R.string.house_state, MainArea.name(LocalContext.current, alarm.mainArea), stringResource(tone.label)) else stringResource(tone.label),
                     color = if (isAlarm) c.alarmText else SH.text,
@@ -317,8 +321,8 @@ fun AlarmCard(
         if (alarm.armingTarget != null && alarm.armingTarget != lastTarget) lastTarget = alarm.armingTarget
         AnimatedVisibility(
             visible = alarm.state == "arming",
-            enter = fadeIn(tween(250)) + expandVertically(tween(250)),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(250)),
+            enter = fadeIn(tween(250)) + expandVertically(tween(250), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250), shrinkTowards = Alignment.Top),
         ) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 BigButton(if (lastTarget == "night") ShIcons.night else ShIcons.away, stringResource(R.string.arm_now), BigStyle.Arm, Modifier.weight(1f), onSkip)
@@ -330,8 +334,8 @@ fun AlarmCard(
         if (alarm.nextEvent != null && alarm.nextEvent != lastNext) lastNext = alarm.nextEvent
         AnimatedVisibility(
             visible = !calm && alarm.nextEvent != null,
-            enter = fadeIn(tween(250)) + expandVertically(tween(250)),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(250)),
+            enter = fadeIn(tween(250)) + expandVertically(tween(250), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250), shrinkTowards = Alignment.Top),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -648,6 +652,32 @@ private fun BigButton(icon: ImageVector, label: String, style: BigStyle, modifie
     }
 }
 
+/**
+ * Farbiges Leuchten rund um eine Fläche – nur außerhalb gezeichnet. Der Android-Schatten (Modifier.shadow) taugt hier nicht:
+ * Er liegt auch unter der Fläche und scheint als dunkles Rechteck durch, solange sie halb durchsichtig überblendet.
+ */
+private fun Modifier.glowAround(color: Color, strength: Float, corner: androidx.compose.ui.unit.Dp): Modifier = drawBehind {
+    if (strength <= 0.01f) return@drawBehind
+    val r = corner.toPx()
+    val inner = androidx.compose.ui.graphics.Path().apply {
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(r)))
+    }
+    clipPath(inner, androidx.compose.ui.graphics.ClipOp.Difference) {
+        val steps = 14
+        val down = 3.dp.toPx()
+        for (i in 1..steps) {
+            // Viele zarte Lagen übereinander ergeben einen weichen Verlauf nach außen
+            val e = i.dp.toPx()
+            drawRoundRect(
+                color = color.copy(alpha = 0.05f * (1f - (i - 1f) / steps) * strength),
+                topLeft = Offset(-e, -e + down),
+                size = androidx.compose.ui.geometry.Size(size.width + 2 * e, size.height + 2 * e),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(r + e),
+            )
+        }
+    }
+}
+
 /** Modusknopf (wie .mode): aktiv mit Farbverlauf, weißer Schrift und farbigem Leuchten – gleitet weich über. */
 @Composable
 private fun ModeButton(mode: String, icon: ImageVector, label: String, active: Boolean, enabled: Boolean, c: CardColors, modifier: Modifier, onClick: () -> Unit) {
@@ -663,7 +693,7 @@ private fun ModeButton(mode: String, icon: ImageVector, label: String, active: B
         modifier = modifier
             .scale(s)
             .alpha(if (enabled) 1f else 0.35f)
-            .then(if (a > 0.01f) Modifier.shadow((14 * a).dp, shape, ambientColor = modeColor(mode), spotColor = modeColor(mode)) else Modifier)
+            .glowAround(modeColor(mode), a, 16.dp)
             .clip(shape)
             .background(c.surface)
             .drawBehind {

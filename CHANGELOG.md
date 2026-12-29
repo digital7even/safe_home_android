@@ -2,6 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.21.1 – Kein Schatten mehr in den Modusknöpfen
+
+### Behoben
+- **Zuhause, Unterwegs, Nacht:** Beim Farbwechsel war im Knopf kurz ein dunkles Rechteck zu sehen. Das Leuchten wird jetzt nur noch außen um den Knopf gezeichnet.
+- Beim Ausschalten rutschten die Knöpfe kurz nach unten und wieder zurück. Sie bleiben jetzt stehen.
+- „Sofort scharf schalten“ klappt sauber nach unten auf, statt hinter den Knöpfen hervorzurutschen.
+
 ## 0.21.0 – Modusknöpfe bleiben ruhig stehen
 
 ### Behoben
