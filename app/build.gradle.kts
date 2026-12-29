@@ -4,9 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Versionsnummer: aus dem Git-Tag (v0.1.0) oder Standard; Build-Nummer aus GitHub Actions
+// Versionsnummer aus der Datei VERSION. Die interne Nummer (versionCode) wird daraus berechnet: 0.20.1 -> 20001.
+// Nicht aus der Laufnummer von GitHub Actions – die zählt je Workflow von vorn, und Android lehnt kleinere Nummern ab.
 val appVersionName: String = (System.getenv("APP_VERSION") ?: rootProject.file("VERSION").readText().trim()).removePrefix("v")
-val appVersionCode: Int = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+val appVersionCode: Int = appVersionName.split(".").map { it.toInt() }.let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
 
 android {
     namespace = "de.digital7even.safehome"

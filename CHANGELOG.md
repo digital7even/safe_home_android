@@ -2,6 +2,11 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.20.1 – Update lässt sich wieder installieren
+
+### Behoben
+- Eine Testversion von 0.20.0 ließ sich nicht über die vorhandene App installieren (*„App nicht installiert“*). Ihre interne Versionsnummer war zu niedrig. Die Nummer richtet sich jetzt immer nach der Version.
+
 ## 0.20.0 – Haus, Wohnung oder dein eigener Name
 
 Passend zu Safe Home 1.32.0.
