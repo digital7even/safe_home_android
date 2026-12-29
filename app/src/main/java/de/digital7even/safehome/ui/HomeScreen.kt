@@ -297,6 +297,7 @@ fun HomeScreen(onSettings: () -> Unit, onRelogin: (String) -> Unit = {}) {
                         onPanic = { exec({ g.repo.panic(alarm.entityId) }) },
                         fullscreen = true,
                         headerExtra = headerExtra,
+                        onConfigureZone = if (state.user?.isAdmin ?: g.prefs.isAdmin) { z -> SettingsWebActivity.open(ctx, page = "zones", zone = z.id) } else null,
                     )
                     if (alarm.codeLockedUntil != null && alarm.codeLockedUntil > now) {
                         Text(

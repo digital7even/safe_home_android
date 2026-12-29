@@ -92,20 +92,25 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("push_enabled", false)
         set(v) = sp.edit().putBoolean("push_enabled", v).apply()
 
-    /** Warnton im Vollbild für ausgewählte Alarme (auch im Stumm-Modus). */
-    var loudEnabled: Boolean
-        get() = sp.getBoolean("loud_enabled", true)
-        set(v) = sp.edit().putBoolean("loud_enabled", v).apply()
+    /**
+     * Wie sich eine Art von Alarm auf diesem Handy meldet: 0 = aus, 1 = Nachricht, 2 = Vollbild ohne Ton,
+     * 3 = Vollbild mit Warnton. Arten siehe AlarmSound.T_*.
+     * Ohne eigenen Wert: aus den Einstellungen bis 0.17.0 übernommen („Push-Benachrichtigungen“ und „Akustische Warnungen“).
+     */
+    fun alarmLevel(type: String): Int {
+        val key = "alarm_level_$type"
+        if (sp.contains(key)) return sp.getInt(key, 1)
+        val sound = de.digital7even.safehome.service.AlarmSound
+        val loud = sp.getStringSet("loud_types", null) ?: sound.DEFAULT_TYPES
+        val full = sp.getStringSet("push_types", null) ?: sound.ALL_TYPES.toSet()
+        return when {
+            sp.getBoolean("loud_enabled", true) && type in loud -> 3
+            type in full -> 2
+            else -> 1
+        }
+    }
 
-    /** Welche Alarme den Warnton auslösen (siehe AlarmSound.T_*). */
-    /** Push-Benachrichtigungen: diese Arten erscheinen im Vollbild (ohne Ton, außer bei „Akustische Warnungen“). */
-    var pushTypes: Set<String>
-        get() = sp.getStringSet("push_types", null) ?: de.digital7even.safehome.service.AlarmSound.ALL_TYPES.toSet()
-        set(v) = sp.edit().putStringSet("push_types", v).apply()
-
-    var loudTypes: Set<String>
-        get() = sp.getStringSet("loud_types", null) ?: de.digital7even.safehome.service.AlarmSound.DEFAULT_TYPES
-        set(v) = sp.edit().putStringSet("loud_types", v).apply()
+    fun setAlarmLevel(type: String, level: Int) = sp.edit().putInt("alarm_level_$type", level).apply()
 
     /** Lautstärke auf Maximum und „Nicht stören“ für die Dauer des Alarms aufheben. */
     var loudOverrideSilent: Boolean

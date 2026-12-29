@@ -25,14 +25,14 @@ Die native App zur Home-Assistant-Integration <a href="https://github.com/digita
 ### Bedienung
 
 - **Anmelden mit deinem Home-Assistant-Konto** – Adresse eingeben, Benutzername und Passwort, auch mit Zwei-Faktor-Code.
-- **Neue Server-Adresse?** – unter *Einstellungen → Konto → Ändern* eintragen. Die App meldet sich dort automatisch mit der bisherigen Anmeldung an und fragt nur nach den Login-Daten, wenn das nicht klappt.
+- **Neue Server-Adresse?** – unter *Einstellungen → Konto und Verbindung → Adresse ändern* eintragen. Die App meldet sich dort automatisch mit der bisherigen Anmeldung an und fragt nur nach den Login-Daten, wenn das nicht klappt.
 - **Alle Modi und Teilbereiche** – Zuhause, Unterwegs, Nacht, Teilbereiche wie Garage oder Gartenhaus, *Sirene stumm*, *Sofort scharf* während der Ausgangsverzögerung und Panikalarm (2 Sekunden halten).
 - **PIN-Abfrage** wie auf den Dashboard-Karten – mit Ziffernblock oder Text-Code, inklusive Sperre nach zu vielen Fehlversuchen.
-- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Protokoll. Bei Alarm wird die ganze App rot.
+- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Verlauf (Haus und Teilbereiche). Bei Alarm wird die ganze App rot.
 - **Automatik** – Anwesenheits- und Nacht-Automatik sowie den **Urlaubsmodus** direkt in der App ein- und ausschalten.
 - **Was passiert als Nächstes?** – der nächste geplante Schritt, z. B. „22:30 → Nacht (Zeitplan)“.
 - **Letzte Alarme** – zu jedem Alarm ein Bericht: welcher Sensor zuerst, Sirene, Meldungen mit ✓ oder ✗ und wer entschärft hat.
-- **Einstellungen für Admins** – Administratoren öffnen die komplette Safe-Home-Einstellungsseite direkt in der App, automatisch angemeldet. Alle anderen sehen nur die Bedienung.
+- **Safe Home einrichten (nur Admins)** – die komplette Einstellungsseite direkt in der App, automatisch angemeldet und gleich an der passenden Stelle. Ein Tipp auf den Namen eines Teilbereichs öffnet seine Einstellungen. Alle anderen sehen nur die Bedienung.
 
 ### Widgets
 
@@ -47,16 +47,25 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 - **PIN direkt im Widget** – braucht ein Knopf einen PIN, erscheint ein Ziffernblock im Widget. Wo dafür kein Platz ist, öffnet sich ein kleines Fenster über dem Startbildschirm.
 - **Schutz vor Versehen** – die SOS-Taste löst erst nach zweimaligem Tippen aus, die Schnellwahl im 1×1-Widget fragt einmal nach („Unterwegs?“).
 - **Einrichtung** – Titel und Inhalt legst du beim Hinzufügen fest, später per langem Druck → Einstellungen.
-- **Immer aktuell** – solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach; beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung. Abschaltbar in den Einstellungen der App (*Widgets live aktualisieren*).
+- **Immer aktuell** – solange der Bildschirm an ist, zeigen die Widgets jede Änderung sofort und laden alle 10 Sekunden nach; beim Einschalten des Bildschirms sofort. Bei ausgeschaltetem Bildschirm ruht die Verbindung. Abschaltbar in den Einstellungen der App (*Widgets aktuell halten*).
 
-### Push-Benachrichtigungen
+### Alarme auf diesem Handy
 
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
-- **Im Vollbild, ohne Ton** – du wählst, welche Meldungen im Vollbild erscheinen: Einbruchalarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und Kritische Push-Benachrichtigungen. Auch auf dem Sperrbildschirm und auch, wenn Safe Home dieses Gerät gar nicht benachrichtigt.
-- **Akustische Warnungen, auch im Stumm-Modus** – du legst fest, welche Alarme zusätzlich einen Warnton bekommen: Einbruchalarm, Alarm in einem Teilbereich, Eingangsverzögerung, Haushalts-Meldungen und kritische Push-Nachrichten. Der Ton läuft über den Kanal „Wecker“ in Schleife, bis du ihn mit *Warnton aus* abschaltest oder der Alarm endet. Als Warnton wählst du einen der Wecktöne deines Telefons. Auf Wunsch nur in bestimmten Modi (z. B. nur *Unterwegs* oder *Nacht*), nur zu eigenen Zeiten oder im Sirenen-Zeitfenster von Safe Home – mit voller Lautstärke und auch bei „Nicht stören“. Alle Optionen stehen auf einer eigenen Seite, in den Einstellungen siehst du sie in einem Satz zusammengefasst.
+Für jedes Ereignis – Einbruch im Haus, Einbruch im Teilbereich, Jemand kommt heim, Wasser und Haushalt, Kritische Meldungen – wählst du eine von vier Stufen:
+
+| Stufe | Was passiert |
+|---|---|
+| **Aus** | Dieses Handy meldet das Ereignis nicht |
+| **Nachricht** | Normale Benachrichtigung |
+| **Vollbild** | Groß auf dem Bildschirm, auch auf dem Sperrbildschirm, ohne Ton |
+| **Mit Ton** | Vollbild mit Warnton in Schleife, bis du ihn ausschaltest oder der Alarm endet |
+
+- **Alles bereit?** – oben auf der Seite steht, ob Alarme sicher ankommen oder welche Freigabe noch fehlt.
+- **Feinheiten** – Warnton nur in bestimmten Modi, nur zu bestimmten Zeiten oder wie die Sirene von Safe Home, nur bei ausgewählten Teilbereichen, auch im Stumm-Modus und bei „Nicht stören“, mit Vibration und einem Weckton deiner Wahl.
 - **Push-Nachrichten von Safe Home** (`notify.mobile_app_<gerät>`) kommen direkt an – mit Bild der Kamera und den Tasten *Sirene stumm* und *Entschärfen*. *Entschärfen* funktioniert erst nach dem Entsperren des Handys.
-- **Komplett abschaltbar.** Ist die Funktion aus, läuft nichts im Hintergrund.
+- **Komplett abschaltbar** unter *Feinheiten*. Dann hält die App dafür keine Verbindung im Hintergrund.
 
 ### Anwesenheit
 
@@ -67,7 +76,7 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 ## Voraussetzungen
 
 - **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
-- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.27.0 (Was passiert als Nächstes, Alarmberichte, Urlaubsmodus)
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.30.0 (Teilbereiche, die mit dem Haus schalten, und Einstellungen direkt in der App)
 - ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
 - ein Android-Handy ab **Android 8**
 
@@ -83,8 +92,8 @@ Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home As
 
 1. **Adresse eingeben** – die Adresse deines Home Assistant, z. B. `https://mein-zuhause.duckdns.org` oder `http://192.168.1.10:8123`.
 2. **Anmelden** – Benutzername und Passwort deines Home-Assistant-Kontos, bei Bedarf der Zwei-Faktor-Code.
-3. **Gerät einrichten** – Name des Geräts festlegen und wählen, ob **Standort senden** und **Push-Benachrichtigungen** aktiv sein sollen. Die App fragt danach die nötigen Berechtigungen ab.
-4. **Push-Nachrichten von Safe Home** – in Safe Home unter *Benachrichtigungen* das neue Gerät anhaken. (Den Alarm im Vollbild zeigt die App bei eingeschalteten Push-Benachrichtigungen auch ohne diesen Schritt.)
+3. **Gerät einrichten** – Name des Geräts festlegen und wählen, ob **Standort teilen** und **Push-Benachrichtigungen** aktiv sein sollen. Die App fragt danach die nötigen Berechtigungen ab.
+4. **Push-Nachrichten von Safe Home** – in Safe Home unter *Meldungen* das neue Gerät anhaken. (Den Alarm im Vollbild zeigt die App bei eingeschalteten Push-Benachrichtigungen auch ohne diesen Schritt.)
 5. **Widgets** – auf dem Startbildschirm lange drücken → *Widgets* → *Safe Home*.
 
 Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den Einstellungen der App.
@@ -104,7 +113,7 @@ Mehrere Alarmanlagen in einem Home Assistant? Die gewünschte wählst du in den 
 | Benachrichtigungen | Alarme und Push-Nachrichten |
 | Vollbild-Benachrichtigung | Alarm über dem Sperrbildschirm |
 | Zugriff auf „Nicht stören“ (optional) | Warnton auch bei „Nicht stören“ – nur für die Dauer des Alarms |
-| Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort senden* an ist |
+| Standort (auch im Hintergrund) | Anwesenheit – nur, wenn *Standort teilen* an ist |
 | Dienst im Vordergrund | Verbindung für Push-Benachrichtigungen und Widgets – nur, wenn eingeschaltet |
 | Start nach dem Hochfahren | Push-Benachrichtigungen, Widgets und Anwesenheit nach einem Neustart fortsetzen |
 

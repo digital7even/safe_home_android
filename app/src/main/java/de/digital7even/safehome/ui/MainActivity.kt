@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Screen { SETUP, LOGIN, ONBOARDING, HOME, SETTINGS, LOUD }
+enum class Screen { SETUP, LOGIN, ONBOARDING, HOME, SETTINGS, ALARMS, DEVICE, ACCOUNT }
 
 @Composable
 fun AppRoot() {
@@ -110,7 +110,7 @@ fun AppRoot() {
 
     // Schlüssel ungültig (z. B. in Home Assistant gelöscht) -> neu anmelden
     LaunchedEffect(status) {
-        if (status == HaSocket.Status.AUTH_FAILED && screen in setOf(Screen.HOME, Screen.SETTINGS, Screen.LOUD, Screen.ONBOARDING)) screen = Screen.LOGIN
+        if (status == HaSocket.Status.AUTH_FAILED && screen !in setOf(Screen.SETUP, Screen.LOGIN)) screen = Screen.LOGIN
     }
 
     when (screen) {
@@ -125,7 +125,7 @@ fun AppRoot() {
                     // Abgebrochen: alte Adresse und Anmeldung bleiben
                     relogin = false
                     pendingUrl = g.prefs.baseUrl ?: ""
-                    screen = Screen.SETTINGS
+                    screen = Screen.ACCOUNT
                 } else {
                     screen = Screen.SETUP
                 }
@@ -141,17 +141,23 @@ fun AppRoot() {
         Screen.HOME -> HomeScreen(onSettings = { screen = Screen.SETTINGS }, onRelogin = reloginTo)
         Screen.SETTINGS -> SettingsScreen(
             onBack = { screen = Screen.HOME },
+            onAlarms = { screen = Screen.ALARMS },
+            onDevice = { screen = Screen.DEVICE },
+            onAccount = { screen = Screen.ACCOUNT },
+        )
+        Screen.ALARMS -> AlarmSettingsScreen(onBack = { screen = Screen.SETTINGS })
+        Screen.DEVICE -> DeviceSettingsScreen(onBack = { screen = Screen.SETTINGS })
+        Screen.ACCOUNT -> AccountSettingsScreen(
+            onBack = { screen = Screen.SETTINGS },
             onLoggedOut = { screen = Screen.SETUP },
-            onLoud = { screen = Screen.LOUD },
             onRelogin = reloginTo,
         )
-        Screen.LOUD -> LoudSettingsScreen(onBack = { screen = Screen.SETTINGS })
     }
     // Zurück-Taste in den Einstellungen
     if (screen == Screen.SETTINGS) {
         androidx.activity.compose.BackHandler { screen = Screen.HOME }
     }
-    if (screen == Screen.LOUD) {
+    if (screen == Screen.ALARMS || screen == Screen.DEVICE || screen == Screen.ACCOUNT) {
         androidx.activity.compose.BackHandler { screen = Screen.SETTINGS }
     }
 }

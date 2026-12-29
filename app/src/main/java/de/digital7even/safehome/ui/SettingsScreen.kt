@@ -1,23 +1,24 @@
 package de.digital7even.safehome.ui
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.app.NotificationManager
-import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -26,18 +27,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -46,6 +46,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -71,36 +73,127 @@ import de.digital7even.safehome.BuildConfig
 import de.digital7even.safehome.R
 import de.digital7even.safehome.graph
 import de.digital7even.safehome.location.LocationTracker
+import de.digital7even.safehome.service.AlarmSound
 import de.digital7even.safehome.service.ConnectionService
-import de.digital7even.safehome.service.Notifications
 import kotlinx.coroutines.launch
 
-@SuppressLint("BatteryLife")
+/*
+ * Einstellungen: eine Übersicht mit drei Einträgen, jeder mit eigener Seite –
+ * „Alarme auf diesem Handy“ (AlarmSettingsScreen.kt), „Standort und Gerät“, „Konto und Verbindung“.
+ */
+
+/** Seite mit Zurück-Pfeil und Titel. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Unit = {}, onRelogin: (String) -> Unit = {}) {
-    var serverDialog by remember { mutableStateOf(false) }
+internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ShBackground {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), tint = SH.text) }
+                Text(title, color = SH.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+            }
+            content()
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** Zählt bei jeder Rückkehr in die App hoch – z. B. um Berechtigungen neu zu prüfen. */
+@Composable
+internal fun rememberResumeTick(): Int {
+    var tick by remember { mutableIntStateOf(0) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) tick++ }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    return tick
+}
+
+/** Großer Eintrag mit Symbol, Titel und einem Satz darunter. */
+@Composable
+private fun MenuRow(icon: ImageVector, title: String, text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(SH.surface)
+            .border(1.dp, SH.line, shape)
+            .clickable(onClick = onClick)
+            .heightIn(min = 88.dp)
+            .padding(16.dp),
+    ) {
+        Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B3674)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = SH.text, modifier = Modifier.size(24.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = SH.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(text, color = SH.muted, fontSize = 14.sp)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = SH.muted)
+    }
+}
+
+/** Alarme in einem Satz, z. B. „3 von 5 klingeln laut“. */
+private fun alarmsSummary(ctx: Context): String {
+    val p = ctx.graph.prefs
+    if (!p.pushEnabled) return ctx.getString(R.string.alarms_sum_off)
+    val loud = AlarmSound.ALL_TYPES.count { p.alarmLevel(it) == 3 }
+    return if (loud == 0) ctx.getString(R.string.alarms_sum_none) else ctx.getString(R.string.alarms_sum, loud, AlarmSound.ALL_TYPES.size)
+}
+
+@Composable
+fun SettingsScreen(onBack: () -> Unit, onAlarms: () -> Unit, onDevice: () -> Unit, onAccount: () -> Unit) {
+    val ctx = LocalContext.current
+    val g = ctx.graph
+    SettingsPage(stringResource(R.string.settings), onBack) {
+        MenuRow(Icons.Rounded.NotificationsActive, stringResource(R.string.set_alarms), alarmsSummary(ctx), onAlarms)
+        MenuRow(
+            Icons.Rounded.LocationOn,
+            stringResource(R.string.set_device),
+            stringResource(if (g.prefs.trackerEnabled) R.string.set_device_on else R.string.set_device_off),
+            onDevice,
+        )
+        MenuRow(Icons.Rounded.Person, stringResource(R.string.set_account), stringResource(R.string.signed_in_as, g.prefs.userName ?: "–"), onAccount)
+        Text(
+            "Safe Home ${BuildConfig.VERSION_NAME} · " + stringResource(R.string.made_by),
+            color = SH.muted,
+            fontSize = 12.sp,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+// =================================================================== Standort und Gerät
+@Composable
+fun DeviceSettingsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val g = ctx.graph
     val scope = rememberCoroutineScope()
     val state by g.repo.state.collectAsState()
+    val isAdmin = state.user?.isAdmin ?: g.prefs.isAdmin
     var tracker by remember { mutableStateOf(g.prefs.trackerEnabled) }
     var assign by remember { mutableStateOf(g.prefs.trackerAssign) }
-    var push by remember { mutableStateOf(g.prefs.pushEnabled) }
+    var live by remember { mutableStateOf(g.prefs.widgetLive) }
     var name by remember { mutableStateOf(g.prefs.deviceName) }
     var saved by remember { mutableStateOf(false) }
-    var confirmLogout by remember { mutableStateOf(false) }
-    // nach Rückkehr aus den Systemeinstellungen Berechtigungen neu prüfen
-    var refresh by remember { mutableIntStateOf(0) }
-    val owner = LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(owner) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) refresh++ }
-        owner.lifecycle.addObserver(obs)
-        onDispose { owner.lifecycle.removeObserver(obs) }
-    }
+    val tick = rememberResumeTick()
+    var granted by remember { mutableIntStateOf(0) }
 
-    val bgLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++; LocationTracker.start(ctx) }
+    val bgLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted++; LocationTracker.start(ctx) }
     val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
-        refresh++
+        granted++
         if (res.values.any { it }) {
             g.prefs.trackerEnabled = true
             tracker = true
@@ -110,215 +203,146 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
             g.prefs.trackerEnabled = false
         }
     }
-    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
 
-    val isAdmin = state.user?.isAdmin ?: g.prefs.isAdmin
-
-    ShBackground {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), tint = SH.text) }
-                Text(stringResource(R.string.settings), color = SH.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
-
-            // ------------------------------------------------------------ Konto
-            ShCard(title = stringResource(R.string.account)) {
-                InfoRow(Icons.Rounded.Person, g.prefs.userName ?: "–", if (isAdmin) stringResource(R.string.role_admin) else stringResource(R.string.role_user))
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(g.prefs.baseUrl ?: "", color = SH.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { serverDialog = true }) { Text(stringResource(R.string.server_change_short)) }
-                }
-            }
-
-            // ------------------------------------------------------------ Safe-Home-Einstellungen (nur Admins)
-            if (isAdmin) {
-                ShCard(title = stringResource(R.string.admin_settings)) {
-                    Text(stringResource(R.string.admin_settings_text), color = SH.muted, fontSize = 13.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = { ctx.startActivity(Intent(ctx, SettingsWebActivity::class.java)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SH.accent, contentColor = Color.White),
-                    ) {
-                        Icon(Icons.Rounded.Tune, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.admin_settings_open), fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            // ------------------------------------------------------------ Auswahl bei mehreren Anlagen
-            if (state.alarms.size > 1) {
-                ShCard(title = stringResource(R.string.select_alarm)) {
-                    state.alarms.forEach { a ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().clickable { g.repo.select(a.entityId) },
-                        ) {
-                            RadioButton(selected = state.selected?.entityId == a.entityId, onClick = { g.repo.select(a.entityId) })
-                            Icon(Icons.Rounded.Security, null, tint = SH.muted, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(a.name, color = SH.text)
-                        }
-                    }
-                }
-            }
-
-            // ------------------------------------------------------------ Gerät & Standort
-            ShCard(title = stringResource(R.string.device)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40); saved = false },
-                    label = { Text(stringResource(R.string.device_name)) },
-                    supportingText = { Text(if (saved) stringResource(R.string.saved) else stringResource(R.string.device_name_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (name.trim() != g.prefs.deviceName && name.isNotBlank()) {
-                    TextButton(onClick = {
-                        g.prefs.deviceName = name
-                        g.prefs.trackerAssigned = false
-                        scope.launch { g.mobileApp.updateRegistration() }
-                        saved = true
-                    }) { Text(stringResource(R.string.save)) }
-                }
-                Spacer(Modifier.height(10.dp))
-                OptionRow(Icons.Rounded.LocationOn, stringResource(R.string.opt_tracker), stringResource(R.string.opt_tracker_text), tracker) { on ->
-                    if (on) {
-                        if (LocationTracker.hasForeground(ctx)) {
-                            tracker = true
-                            g.prefs.trackerEnabled = true
-                            LocationTracker.start(ctx)
-                        } else {
-                            locLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                        }
+    SettingsPage(stringResource(R.string.set_device), onBack) {
+        ShCard {
+            OptionRow(Icons.Rounded.LocationOn, stringResource(R.string.opt_tracker), stringResource(R.string.opt_tracker_text), tracker) { on ->
+                if (on) {
+                    if (LocationTracker.hasForeground(ctx)) {
+                        tracker = true
+                        g.prefs.trackerEnabled = true
+                        LocationTracker.start(ctx)
                     } else {
-                        tracker = false
-                        g.prefs.trackerEnabled = false
-                        LocationTracker.stop(ctx)
+                        locLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     }
-                }
-                val permTick = refresh
-                if (tracker && permTick >= 0 && !LocationTracker.hasBackground(ctx)) {
-                    Hint(stringResource(R.string.hint_background_location), stringResource(R.string.grant)) {
-                        if (Build.VERSION.SDK_INT >= 29) bgLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    }
-                }
-                if (tracker && isAdmin) {
-                    Spacer(Modifier.height(6.dp))
-                    AssignRow(assign) { on ->
-                        assign = on
-                        g.prefs.trackerAssign = on
-                        g.prefs.trackerAssigned = false
-                        if (on) g.repo.assignTrackerToPerson(g.prefs.deviceName)
-                    }
-                }
-                if (tracker && !isAdmin) {
-                    Text(stringResource(R.string.hint_assign_person, g.prefs.deviceName), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-                }
-            }
-
-            // ------------------------------------------------------------ Widgets live (abschaltbar)
-            ShCard(title = stringResource(R.string.widgets)) {
-                var live by remember { mutableStateOf(g.prefs.widgetLive) }
-                OptionRow(Icons.Rounded.Refresh, stringResource(R.string.opt_widget_live), stringResource(R.string.opt_widget_live_text), live) { on ->
-                    live = on
-                    g.prefs.widgetLive = on
-                    ConnectionService.sync(ctx)
-                }
-            }
-
-            // ------------------------------------------------------------ Push-Benachrichtigungen (Dauerverbindung, Vollbild ohne Ton)
-            ShCard(title = stringResource(R.string.push_title)) {
-                OptionRow(Icons.Rounded.NotificationsActive, stringResource(R.string.opt_push), stringResource(R.string.opt_push_text), push) { on ->
-                    push = on
-                    g.prefs.pushEnabled = on
-                    if (on) {
-                        if (Build.VERSION.SDK_INT >= 33 && !Notifications.canPost(ctx)) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        ConnectionService.sync(ctx)
-                    } else {
-                        // Läuft weiter, falls die Widgets live gehalten werden – dann nur ohne Push
-                        ConnectionService.sync(ctx)
-                        Notifications.cancelAlarm(ctx)
-                    }
-                }
-                if (push) {
-                    val notifTick = refresh
-                    if (notifTick >= 0 && !Notifications.canPost(ctx)) {
-                        Hint(stringResource(R.string.hint_notifications), stringResource(R.string.grant)) {
-                            ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
-                        }
-                    }
-                    val pm = ctx.getSystemService(PowerManager::class.java)
-                    if (!pm.isIgnoringBatteryOptimizations(ctx.packageName)) {
-                        Hint(stringResource(R.string.hint_battery), stringResource(R.string.grant)) {
-                            try {
-                                ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
-                            } catch (_: Exception) {
-                                ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                            }
-                        }
-                    }
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        val nm = ctx.getSystemService(NotificationManager::class.java)
-                        if (!nm.canUseFullScreenIntent()) {
-                            Hint(stringResource(R.string.hint_fullscreen), stringResource(R.string.grant)) {
-                                ctx.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
-                            }
-                        }
-                    }
-                    var pushTypes by remember { mutableStateOf(g.prefs.pushTypes) }
-                    Text(stringResource(R.string.push_types), color = SH.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
-                    AlarmTypeChecklist(pushTypes) { pushTypes = it; g.prefs.pushTypes = it }
-                    Text(stringResource(R.string.push_types_hint), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-                    Text(stringResource(R.string.hint_push_safe_home, g.prefs.deviceName), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 } else {
-                    Text(stringResource(R.string.push_off_text), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                    tracker = false
+                    g.prefs.trackerEnabled = false
+                    LocationTracker.stop(ctx)
                 }
             }
-
-            // ------------------------------------------------------------ Warnton im Vollbild – eigene Seite, hier nur die Zusammenfassung
-            ShCard(title = stringResource(R.string.loud_title)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onLoud)
-                        .padding(vertical = 6.dp),
-                ) {
-                    Icon(Icons.Rounded.Warning, null, tint = if (g.prefs.loudEnabled) SH.pending else SH.muted)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(if (g.prefs.loudEnabled) R.string.loud_on else R.string.loud_off), color = SH.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text(loudSummary(ctx), color = SH.muted, fontSize = 13.sp)
-                    }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = SH.muted)
+            if (tracker && tick + granted >= 0 && !LocationTracker.hasBackground(ctx)) {
+                Hint(stringResource(R.string.hint_background_location), stringResource(R.string.grant)) {
+                    if (Build.VERSION.SDK_INT >= 29) bgLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             }
-
-            // ------------------------------------------------------------ Abmelden
-            OutlinedButton(onClick = { confirmLogout = true }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                Icon(Icons.Rounded.PowerSettingsNew, null, tint = SH.alarm)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.logout), color = SH.alarm, fontWeight = FontWeight.Bold)
+            if (tracker && isAdmin) {
+                Spacer(Modifier.height(6.dp))
+                AssignRow(assign) { on ->
+                    assign = on
+                    g.prefs.trackerAssign = on
+                    g.prefs.trackerAssigned = false
+                    if (on) g.repo.assignTrackerToPerson(g.prefs.deviceName)
+                }
             }
-            Text(
-                "Safe Home ${BuildConfig.VERSION_NAME} · " + stringResource(R.string.made_by),
-                color = SH.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            if (tracker && !isAdmin) {
+                Text(stringResource(R.string.hint_assign_person, g.prefs.deviceName), color = SH.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+        ShCard {
+            OptionRow(Icons.Rounded.Refresh, stringResource(R.string.opt_widget_live), stringResource(R.string.opt_widget_live_text), live) { on ->
+                live = on
+                g.prefs.widgetLive = on
+                ConnectionService.sync(ctx)
+            }
+        }
+        ShCard {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(40); saved = false },
+                label = { Text(stringResource(R.string.device_name)) },
+                supportingText = { Text(if (saved) stringResource(R.string.saved) else stringResource(R.string.device_name_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
             )
+            if (name.trim() != g.prefs.deviceName && name.isNotBlank()) {
+                TextButton(onClick = {
+                    g.prefs.deviceName = name
+                    g.prefs.trackerAssigned = false
+                    scope.launch { g.mobileApp.updateRegistration() }
+                    saved = true
+                }) { Text(stringResource(R.string.save)) }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { LocationTracker.sendNow(ctx) }
+}
+
+// =================================================================== Konto und Verbindung
+@Composable
+fun AccountSettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onRelogin: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val g = ctx.graph
+    val scope = rememberCoroutineScope()
+    val state by g.repo.state.collectAsState()
+    val isAdmin = state.user?.isAdmin ?: g.prefs.isAdmin
+    var serverDialog by remember { mutableStateOf(false) }
+    var confirmLogout by remember { mutableStateOf(false) }
+
+    SettingsPage(stringResource(R.string.set_account), onBack) {
+        ShCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Person, null, tint = SH.accent, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.signed_in_as, g.prefs.userName ?: "–"), color = SH.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(stringResource(if (isAdmin) R.string.role_admin else R.string.role_user), color = SH.muted, fontSize = 13.sp)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.connected_to, g.prefs.baseUrl ?: "–"), color = SH.muted, fontSize = 13.sp)
+            TextButton(onClick = { serverDialog = true }) { Text(stringResource(R.string.server_change)) }
+        }
+
+        // Safe Home einrichten (nur Admins): die Seite aus Home Assistant, gleich an der passenden Stelle
+        if (isAdmin) {
+            ShCard {
+                Text(stringResource(R.string.admin_settings), color = SH.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.admin_settings_text), color = SH.muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
+                for ((page, icon, label) in listOf(
+                    Triple("house", Icons.Rounded.Home, R.string.adm_house),
+                    Triple("zones", Icons.Rounded.Lock, R.string.zones),
+                    Triple("messages", Icons.Rounded.NotificationsActive, R.string.adm_messages),
+                    Triple("people", Icons.Rounded.Person, R.string.adm_people),
+                    Triple("overview", Icons.Rounded.Security, R.string.adm_overview),
+                )) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { SettingsWebActivity.open(ctx, page) }
+                            .heightIn(min = 48.dp),
+                    ) {
+                        Icon(icon, null, tint = SH.accent, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(label), color = SH.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = SH.muted)
+                    }
+                }
+            }
+        }
+
+        // Auswahl bei mehreren Anlagen
+        if (state.alarms.size > 1) {
+            ShCard {
+                Text(stringResource(R.string.select_alarm), color = SH.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                state.alarms.forEach { a ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { g.repo.select(a.entityId) },
+                    ) {
+                        RadioButton(selected = state.selected?.entityId == a.entityId, onClick = { g.repo.select(a.entityId) })
+                        Text(a.name, color = SH.text)
+                    }
+                }
+            }
+        }
+
+        OutlinedButton(onClick = { confirmLogout = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+            Icon(Icons.Rounded.PowerSettingsNew, null, tint = SH.alarm)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.logout), color = SH.alarm, fontWeight = FontWeight.Bold)
         }
     }
 
@@ -346,20 +370,6 @@ fun SettingsScreen(onBack: () -> Unit, onLoggedOut: () -> Unit, onLoud: () -> Un
             onRelogin(base)
         })
     }
-
-    LaunchedEffect(Unit) { LocationTracker.sendNow(ctx) }
-}
-
-@Composable
-private fun InfoRow(icon: ImageVector, title: String, sub: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = SH.accent, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(title, color = SH.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            Text(sub, color = SH.muted, fontSize = 13.sp)
-        }
-    }
 }
 
 @Composable
@@ -377,56 +387,11 @@ internal fun Hint(text: String, button: String, onClick: () -> Unit) {
     }
 }
 
-/** Warnton in einem Satz, z. B. „Einbruch und Teilbereich · nur Nacht · 22:00–07:00 · Radar“. */
-fun loudSummary(ctx: android.content.Context): String {
-    val p = ctx.graph.prefs
-    if (!p.loudEnabled) return ctx.getString(R.string.loud_sum_off)
-    val S = de.digital7even.safehome.service.AlarmSound
-    val types = listOf(
-        S.T_ALARM to R.string.loud_s_alarm, S.T_ZONE to R.string.loud_s_zone, S.T_PENDING to R.string.loud_s_pending,
-        S.T_HOUSEHOLD to R.string.loud_s_household, S.T_CRITICAL to R.string.loud_s_critical,
-    ).filter { it.first in p.loudTypes }.map { ctx.getString(it.second) }
-    val parts = mutableListOf(if (types.isEmpty()) ctx.getString(R.string.loud_s_none) else types.joinToString(", "))
-    val modes = p.loudModes
-    if (!(modes.contains("away") && modes.contains("night") && modes.contains("disarmed"))) {
-        val m = listOf("disarmed" to R.string.mode_home, "away" to R.string.mode_away, "night" to R.string.mode_night).filter { it.first in modes }.map { ctx.getString(it.second) }
-        parts += if (m.isEmpty()) ctx.getString(R.string.loud_s_no_mode) else ctx.getString(R.string.loud_s_only, m.joinToString(" + "))
-    }
-    parts += when (p.loudTime) {
-        "custom" -> "${p.loudFrom}–${p.loudTo}"
-        "siren" -> ctx.getString(R.string.loud_s_siren)
-        else -> ctx.getString(R.string.loud_s_always)
-    }
-    val title = p.loudSound?.let {
-        try {
-            android.media.RingtoneManager.getRingtone(ctx, Uri.parse(it))?.getTitle(ctx)
-        } catch (_: Exception) {
-            null
-        }
-    } ?: ctx.getString(R.string.loud_s_default_tone)
-    parts += "„$title“"
-    return parts.joinToString(" · ")
-}
-
-/** Auswahl der Alarmarten – Einbruchalarm bis Kritische Push-Benachrichtigungen. */
-@Composable
-internal fun AlarmTypeChecklist(selected: Set<String>, onChange: (Set<String>) -> Unit) {
-    val S = de.digital7even.safehome.service.AlarmSound
-    val labels = mapOf(
-        S.T_ALARM to R.string.loud_t_alarm,
-        S.T_ZONE to R.string.loud_t_zone,
-        S.T_PENDING to R.string.loud_t_pending,
-        S.T_HOUSEHOLD to R.string.loud_t_household,
-        S.T_CRITICAL to R.string.loud_t_critical,
-    )
-    for (t in S.ALL_TYPES) {
-        val on = t in selected
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable { onChange(if (on) selected - t else selected + t) },
-        ) {
-            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = { onChange(if (on) selected - t else selected + t) })
-            Text(stringResource(labels.getValue(t)), color = SH.text, fontSize = 14.sp)
-        }
+/** Name eines Wecktons – null, wenn es ihn nicht mehr gibt. */
+internal fun toneTitle(ctx: Context, uri: String?): String? = uri?.let {
+    try {
+        android.media.RingtoneManager.getRingtone(ctx, Uri.parse(it))?.getTitle(ctx)
+    } catch (_: Exception) {
+        null
     }
 }

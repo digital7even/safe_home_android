@@ -57,7 +57,7 @@ object AlarmSound {
      */
     fun wanted(ctx: Context, type: String, alarm: de.digital7even.safehome.data.Alarm? = ctx.graph.repo.state.value.selected): Boolean {
         val p = ctx.graph.prefs
-        if (!p.loudEnabled || type !in p.loudTypes) return false
+        if (p.alarmLevel(type) != 3) return false
         // Teilbereich betroffen? (Alarm oder Eingangsverzögerung nur in einem Teilbereich)
         val zoneCase = type == T_ZONE || (type == T_PENDING && alarm != null && alarm.state != "pending")
         if (zoneCase && alarm != null) {

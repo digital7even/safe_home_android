@@ -133,6 +133,8 @@ fun AlarmCard(
     onPanic: () -> Unit,
     fullscreen: Boolean = true,
     headerExtra: (@Composable () -> Unit)? = null,
+    /** Teilbereich einstellen (nur Admins) – null = nicht antippbar. */
+    onConfigureZone: ((Zone) -> Unit)? = null,
 ) {
     val isAlarm = alarm.state == "triggered"
     val red = alarm.isAlarm
@@ -188,19 +190,22 @@ fun AlarmCard(
                 Text(alarm.name, color = SH.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.alarm_system).uppercase(), color = c.muted, fontSize = 12.sp, letterSpacing = 1.4.sp)
             }
-            val pillColor = if (red) SH.alarmText else toneColor
-            Text(
-                stringResource(tone.label),
-                color = pillColor,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(pillColor.copy(alpha = 0.16f))
-                    .border(1.dp, pillColor.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
+            // In Ruhe steht der Zustand groß darunter
+            if (alarm.state !in listOf("disarmed", "armed_away", "armed_night")) {
+                val pillColor = if (red) SH.alarmText else toneColor
+                Text(
+                    stringResource(tone.label),
+                    color = pillColor,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(pillColor.copy(alpha = 0.16f))
+                        .border(1.dp, pillColor.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
             if (headerExtra != null) headerExtra()
         }
 
@@ -213,18 +218,20 @@ fun AlarmCard(
         val until = alarm.delayUntil
         val counting = (alarm.state == "arming" || alarm.state == "pending") && until != null && alarm.delayTotal > 0
         val left = if (counting && until != null) ((until - now + 999) / 1000).coerceAtLeast(0) else 0
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 20.dp, bottom = 16.dp)) {
-            StatusRing(
+        // In Ruhe ein Satz („Haus: Zuhause“), der Ring erscheint nur, wenn etwas läuft (Countdown, Alarm)
+        val calm = alarm.state in listOf("disarmed", "armed_away", "armed_night")
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = if (calm) 24.dp else 20.dp, bottom = 16.dp)) {
+            if (!calm) StatusRing(
                 color = if (red) SH.alarmText else toneColor,
                 icon = tone.icon,
                 progress = if (counting) (left.toFloat() / alarm.delayTotal).coerceIn(0f, 1f) else null,
                 shake = isAlarm,
                 trackColor = if (red) Color(0x1FFFFFFF) else Color(0x14FFFFFF),
             )
-            Spacer(Modifier.width(18.dp))
+            if (!calm) Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(tone.label),
+                    if (calm) stringResource(R.string.house_state, stringResource(tone.label)) else stringResource(tone.label),
                     color = if (isAlarm) c.alarmText else SH.text,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -235,7 +242,8 @@ fun AlarmCard(
                     alarm.state == "arming" -> stringResource(R.string.w_mode_in, stringResource(modeLabel(alarm.armingTarget ?: "away")))
                     alarm.state == "pending" -> alarm.cause ?: stringResource(tone.sub)
                     isAlarm -> (alarm.cause ?: stringResource(tone.sub)) + if (alarm.silentAlarm) " · " + stringResource(R.string.w_silent) else ""
-                    alarm.state == "disarmed" && alarm.autoArmPending -> stringResource(R.string.w_auto_arm)
+                    alarm.state == "disarmed" && alarm.autoArmPending && alarm.nextEvent == null -> stringResource(R.string.w_auto_arm)
+                    calm && alarm.nextEvent != null -> alarm.nextEvent
                     else -> stringResource(tone.sub)
                 }
                 Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp)) {
@@ -272,8 +280,8 @@ fun AlarmCard(
             }
         }
 
-        // ---------------------------------------------------------------- Was passiert als Nächstes? (wie .next-line)
-        alarm.nextEvent?.let { nx ->
+        // ---------------------------------------------------------------- Was passiert als Nächstes? In Ruhe steht es schon unter dem Zustand
+        alarm.nextEvent?.takeIf { !calm }?.let { nx ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -303,18 +311,56 @@ fun AlarmCard(
             ModeButton("night", ShIcons.night, stringResource(R.string.mode_night), isNight, !isAlarm, c, Modifier.weight(1f)) { onMode("night") }
         }
 
+        // ---------------------------------------------------------------- Panik (wie .panic – gestrichelter Rand, 2 s halten)
+        if (!isAlarm) {
+            Spacer(Modifier.height(16.dp))
+            PanicButton(onPanic)
+        }
+
         // ---------------------------------------------------------------- Teilbereiche
         if (alarm.zones.isNotEmpty()) {
             Section(stringResource(R.string.zones), null, c) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    alarm.zones.forEach { z -> ZoneRow(z, now, c) { act -> onZone(z, act) } }
+                    alarm.zones.forEach { z -> ZoneRow(z, now, c, onConfigureZone?.let { f -> { f(z) } }) { act -> onZone(z, act) } }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- Verlauf – Haus und Teilbereiche (wie .events)
+        Section(stringResource(R.string.log), null, c) {
+            if (alarm.events.isEmpty()) {
+                Text(stringResource(R.string.events_empty), color = c.muted, fontSize = 13.sp)
+            } else {
+                val dayFmt = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+                val today = dayFmt.format(Date(now))
+                val fmtTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+                val fmtDay = SimpleDateFormat("dd.MM. HH:mm", Locale.getDefault())
+                alarm.events.take(6).forEachIndexed { i, e ->
+                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 7.dp)) {
+                        val dc = when (e.type) {
+                            "armed" -> SH.away
+                            "disarmed" -> SH.home
+                            "triggered" -> SH.alarm
+                            "pending", "warning", "bypass", "household" -> SH.pending
+                            "arming" -> SH.accent
+                            else -> Color(0xFF7C8DB5)
+                        }
+                        GlowDot(dc, 8.dp, glow = e.type == "triggered")
+                        Spacer(Modifier.width(10.dp))
+                        Text(e.message, color = SH.text, fontSize = 13.5.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.width(8.dp))
+                        val d = Date(e.time)
+                        Text(if (dayFmt.format(d) == today) fmtTime.format(d) else fmtDay.format(d), color = c.muted, fontSize = 12.sp)
+                    }
                 }
             }
         }
 
         // ---------------------------------------------------------------- Automatik und Personen (wie .autorow / .people)
+        Section(stringResource(R.string.auto_sensors), if (alarm.monitored > 0) stringResource(R.string.monitored, alarm.monitored) else null, c) {}
         if (alarm.presence != null || alarm.nightTime != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 alarm.presence?.let { t ->
                     Tog(ShIcons.pin, stringResource(R.string.presence), stringResource(if (t.on) R.string.auto_on else R.string.auto_off), t.on, t.available, c, Modifier.weight(1f)) { onToggle(t) }
                 }
@@ -354,13 +400,16 @@ fun AlarmCard(
         }
 
         // ---------------------------------------------------------------- Sensoren (wie .section / .chips / .allok)
-        Section(stringResource(R.string.sensors), if (alarm.monitored > 0) stringResource(R.string.monitored, alarm.monitored) else null, c) {
-            val any = alarm.openSensors.isNotEmpty() || alarm.bypassed.isNotEmpty() || alarm.household.isNotEmpty() || alarm.batteryLow.isNotEmpty()
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+            // Offene Sensoren, die nur zu einem Teilbereich gehören – mit dessen Namen
+            val zoneOpen = alarm.zones.flatMap { z -> z.openSensors.filter { it !in alarm.openSensors }.map { it to z.name } }.distinctBy { it.first }
+            val any = zoneOpen.isNotEmpty() || alarm.openSensors.isNotEmpty() || alarm.bypassed.isNotEmpty() || alarm.household.isNotEmpty() || alarm.batteryLow.isNotEmpty()
             if (any) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     alarm.batteryLow.forEach { (n, lvl) -> Chip(ShIcons.battery, n, lvl?.let { "$it %" } ?: stringResource(R.string.battery_low), ChipKind.Battery) }
                     alarm.household.forEach { Chip(ShIcons.drop, it, stringResource(R.string.household), ChipKind.Household) }
                     alarm.openSensors.filter { it !in alarm.bypassed }.forEach { Chip(ShIcons.door, it, stringResource(R.string.open), ChipKind.Open) }
+                    zoneOpen.forEach { (n, zone) -> Chip(ShIcons.door, n, zone, ChipKind.Open) }
                     alarm.bypassed.forEach { Chip(ShIcons.bypass, it, stringResource(R.string.bypassed), ChipKind.Bypass) }
                 }
             } else {
@@ -380,43 +429,6 @@ fun AlarmCard(
                     alarm.reports.take(5).forEach { r -> ReportRow(r, open == r.id, c) { open = if (open == r.id) null else r.id } }
                 }
             }
-        }
-
-        // ---------------------------------------------------------------- Protokoll (wie .events)
-        Section(stringResource(R.string.log), null, c) {
-            if (alarm.events.isEmpty()) {
-                Text(stringResource(R.string.events_empty), color = c.muted, fontSize = 13.sp)
-            } else {
-                val dayFmt = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
-                val today = dayFmt.format(Date(now))
-                val fmtTime = SimpleDateFormat("HH:mm", Locale.getDefault())
-                val fmtDay = SimpleDateFormat("dd.MM. HH:mm", Locale.getDefault())
-                alarm.events.take(6).forEachIndexed { i, e ->
-                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 7.dp)) {
-                        val dc = when (e.type) {
-                            "armed" -> SH.away
-                            "disarmed" -> SH.home
-                            "triggered" -> SH.alarm
-                            "pending", "warning", "bypass", "household" -> SH.pending
-                            "arming" -> SH.accent
-                            else -> Color(0xFF7C8DB5)
-                        }
-                        GlowDot(dc, 8.dp, glow = e.type == "triggered")
-                        Spacer(Modifier.width(10.dp))
-                        Text(e.message, color = SH.text, fontSize = 13.5.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Spacer(Modifier.width(8.dp))
-                        val d = Date(e.time)
-                        Text(if (dayFmt.format(d) == today) fmtTime.format(d) else fmtDay.format(d), color = c.muted, fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-
-        // ---------------------------------------------------------------- Panik (wie .panic – gestrichelter Rand, 2 s halten)
-        if (!isAlarm) {
-            Spacer(Modifier.height(16.dp))
-            PanicButton(onPanic)
         }
     }
 }
@@ -521,9 +533,9 @@ private fun ReportRow(r: de.digital7even.safehome.data.Report, open: Boolean, c:
 /** Abschnitt mit Überschrift in Großbuchstaben (wie .section / .sec-head). */
 @Composable
 private fun Section(title: String, right: String?, c: CardColors, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            Text(title.uppercase(), color = c.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.weight(1f))
+            Text(title, color = SH.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (right != null) Text(right, color = c.muted, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
         }
         content()
@@ -708,14 +720,13 @@ private fun ZoneBanner(z: Zone, now: Long, onDisarm: () -> Unit) {
     }
 }
 
-private enum class ZoneBtn { Arm, Ghost, Danger, Primary }
+private enum class ZoneBtn { Ghost, Danger, Primary }
 
 /** Kleine Taste im Teilbereich (wie .zbtn / .zbtn.arm / .ghost / .danger). */
 @Composable
 private fun ZoneButton(icon: ImageVector, label: String, kind: ZoneBtn, onClick: () -> Unit) {
     val shape = RoundedCornerShape(11.dp)
     val bgMod = when (kind) {
-        ZoneBtn.Arm -> Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFBA5E), Color(0xFFD97A1E)))).border(1.dp, Color(0xFFFFD08F), shape)
         ZoneBtn.Ghost -> Modifier.background(Color(0x14FFFFFF)).border(1.dp, SH.line, shape)
         ZoneBtn.Danger -> Modifier.background(Color(0xFFEF2945)).border(1.dp, Color(0xFFFF6B7F), shape)
         ZoneBtn.Primary -> Modifier.background(Color(0xD93B7BFF)).border(1.dp, Color(0x9978A0FF), shape)
@@ -734,9 +745,27 @@ private fun ZoneButton(icon: ImageVector, label: String, kind: ZoneBtn, onClick:
     }
 }
 
+/** Ein Knopf je Teilbereich: zeigt den Zustand („Scharf“ / „Unscharf“), ein Tipp wechselt ihn. */
+@Composable
+private fun ZoneSwitch(armed: Boolean, label: String, actionLabel: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .widthIn(min = 100.dp)
+            .height(44.dp)
+            .clip(shape)
+            .background(if (armed) Color(0xFFFFBA5E) else Color(0xFF1B3674))
+            .clickable(onClickLabel = actionLabel, onClick = onClick)
+            .padding(horizontal = 14.dp),
+    ) {
+        Text(label, color = if (armed) Color(0xFF3A2205) else Color(0xFFDBE6FF), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+    }
+}
+
 /** Zeile eines Teilbereichs (wie .zrow): blinkender Punkt, Name, Zustand mit Countdown, passende Tasten. */
 @Composable
-private fun ZoneRow(z: Zone, now: Long, c: CardColors, onAction: (String) -> Unit) {
+private fun ZoneRow(z: Zone, now: Long, c: CardColors, onConfigure: (() -> Unit)?, onAction: (String) -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val tc = zoneTone(z.state)
     val (bg, border) = when (z.state) {
@@ -766,7 +795,7 @@ private fun ZoneRow(z: Zone, now: Long, c: CardColors, onAction: (String) -> Uni
             },
         )
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).then(if (onConfigure != null) Modifier.clickable(onClick = onConfigure) else Modifier)) {
             Text(z.name, color = SH.text, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val label = stringResource(
                 when (z.state) {
@@ -779,23 +808,34 @@ private fun ZoneRow(z: Zone, now: Long, c: CardColors, onAction: (String) -> Uni
                 },
             )
             val left = if ((z.state == "arming" || z.state == "pending") && z.delayUntil != null) ((z.delayUntil - now + 999) / 1000).coerceAtLeast(0) else null
-            val extra = if (z.state == "triggered" || z.state == "pending") z.cause else z.schedule?.let { stringResource(R.string.schedule) + " " + it }
-            Row {
-                Text(label, color = c.muted, fontSize = 12.sp, maxLines = 1)
-                if (left != null) Text(" ${left}s", color = SH.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                if (!extra.isNullOrEmpty()) Text(" · $extra", color = c.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // In Ruhe: wer den Teilbereich schaltet. Den Zustand zeigt der Knopf rechts.
+            val calm = z.state == "disarmed" || z.state.startsWith("armed")
+            val how = listOfNotNull(
+                if (!z.follow.isNullOrEmpty()) stringResource(R.string.zone_with_house) else null,
+                z.schedule?.let { stringResource(R.string.schedule) + " " + it },
+                if (z.ownPersons) stringResource(R.string.zone_persons) else null,
+            )
+            if (calm && z.follow != null) {
+                Text(if (how.isEmpty()) stringResource(R.string.zone_by_hand) else how.joinToString(" · "), color = c.muted, fontSize = 12.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            } else {
+                Row {
+                    Text(label, color = c.muted, fontSize = 12.sp, maxLines = 1)
+                    if (left != null) Text(" ${left}s", color = SH.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    val extra = if (calm) how.joinToString(" · ") else z.cause
+                    if (!extra.isNullOrEmpty()) Text(" · $extra", color = c.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         if (z.entityId != null) {
             Spacer(Modifier.width(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (z.state) {
-                    "disarmed" -> ZoneButton(ShIcons.away, stringResource(R.string.zone_arm), ZoneBtn.Arm) { onAction("arm") }
+                    "disarmed" -> ZoneSwitch(false, stringResource(R.string.zone_disarmed), stringResource(R.string.zone_arm)) { onAction("arm") }
                     "arming" -> {
                         ZoneButton(ShIcons.check, stringResource(R.string.zone_now), ZoneBtn.Primary) { onAction("skip") }
                         ZoneButton(ShIcons.close, stringResource(R.string.zone_cancel), ZoneBtn.Ghost) { onAction("disarm") }
                     }
-                    "armed_away", "armed_night", "armed_home" -> ZoneButton(ShIcons.home, stringResource(R.string.zone_disarm), ZoneBtn.Ghost) { onAction("disarm") }
+                    "armed_away", "armed_night", "armed_home" -> ZoneSwitch(true, stringResource(R.string.zone_armed), stringResource(R.string.zone_disarm)) { onAction("disarm") }
                     "unavailable" -> Unit
                     else -> ZoneButton(ShIcons.home, stringResource(R.string.disarm), ZoneBtn.Danger) { onAction("disarm") }
                 }

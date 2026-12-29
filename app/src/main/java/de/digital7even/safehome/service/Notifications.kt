@@ -118,8 +118,8 @@ object Notifications {
     }
 
     /**
-     * Vollbild-Meldung ohne Ton – für die unter „Push-Benachrichtigungen“ gewählten Arten
-     * (z. B. Eingangsverzögerung), wenn für sie keine akustische Warnung eingestellt ist.
+     * Vollbild-Meldung ohne Ton – für Arten mit der Einstellung „Vollbild“
+     * (z. B. Eingangsverzögerung), auch für „Mit Ton“ außerhalb der gewählten Modi und Zeiten.
      */
     fun showSilent(ctx: Context, title: String, text: String, ongoing: Boolean = true) {
         val b = NotificationCompat.Builder(ctx, CH_SILENT)
@@ -138,7 +138,7 @@ object Notifications {
         post(ctx, null, ID_ALARM, b)
     }
 
-    /** Ohne Vollbild: normale Meldung (für Arten, die unter „Push-Benachrichtigungen“ abgewählt sind). */
+    /** Ohne Vollbild: normale Meldung (Einstellung „Nachricht“). */
     fun showPlain(ctx: Context, title: String, text: String) {
         val b = NotificationCompat.Builder(ctx, CH_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_safehome)
@@ -184,8 +184,20 @@ object Notifications {
             data.optJSONObject("push")?.optString("interruption-level") == "critical" ||
             data.optString("ttl") == "0"
         val title = event.optString("title").takeIf { it.isNotEmpty() } ?: "Safe Home"
-        val loud = critical && AlarmSound.wanted(ctx, AlarmSound.T_CRITICAL)
-        val full = critical && (loud || AlarmSound.T_CRITICAL in ctx.graph.prefs.pushTypes)
+        // Meldungen von Safe Home (ab 1.30.0) nennen ihre Art – dann gilt die Einstellung dieser Art,
+        // sonst bei kritischen Nachrichten „Andere kritische Nachrichten“
+        val type = when (data.optString("safe_home_event")) {
+            "alarm" -> if (data.has("safe_home_zone")) AlarmSound.T_ZONE else AlarmSound.T_ALARM
+            "household" -> AlarmSound.T_HOUSEHOLD
+            else -> if (critical) AlarmSound.T_CRITICAL else null
+        }
+        val level = type?.let { ctx.graph.prefs.alarmLevel(it) }
+        if (level == 0) return // auf diesem Handy ausgeschaltet
+        // Kein neuer Ton, wenn er für diesen Alarm schon ausgeschaltet wurde oder der Teilbereich ohne Ton gewählt ist
+        val loud = type != null && AlarmSound.wanted(ctx, type) && !AlarmNotifier.isAcknowledged(type) &&
+            data.optString("safe_home_zone") !in ctx.graph.prefs.loudZonesOff
+        val full = loud || (level != null && level >= 2)
+        val own = type != null && type != AlarmSound.T_CRITICAL
         val b = NotificationCompat.Builder(ctx, if (full) CH_SILENT else CH_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_safehome)
             .setColor(0xFF3B7BFF.toInt())
@@ -212,8 +224,9 @@ object Notifications {
                 b.addAction(0, a.optString("title", id), NotificationActionReceiver.intent(ctx, id, a.optBoolean("authenticationRequired"), tag, title, message))
             }
         }
-        val notifId = if (full) ID_ALARM else 0
-        val notifTag = if (full) null else tag ?: "msg_${System.currentTimeMillis()}"
+        // Gleiche Nummer wie die Meldung aus dem Live-Zustand: Ein Alarm erscheint nur einmal
+        val notifId = if (full || own) ID_ALARM else 0
+        val notifTag = if (full || own) null else tag ?: "msg_${System.currentTimeMillis()}"
         post(ctx, notifTag, notifId, b)
         if (loud) AlarmSound.start(ctx)
         // Kamerabild nachladen (über die Anmeldung der App)
@@ -294,9 +307,8 @@ object Notifications {
 
 /**
  * Meldet Alarme aus dem Live-Zustand (läuft mit der Dauerverbindung):
- * - Einbruch-Alarm und Alarm in einem Teilbereich immer als Vollbild-Meldung
- * - mit Warnton (auch im Stumm-Modus) für die in den Einstellungen gewählten Arten:
- *   Alarm, Teilbereich, Eingangsverzögerung, Haushalts-Meldung
+ * je Art (Einbruch, Teilbereich, Eingangsverzögerung, Haushalt) als Nachricht, im Vollbild oder im Vollbild mit Warnton –
+ * so, wie unter „Alarme auf diesem Handy“ eingestellt.
  * Endet der Alarm, verschwinden Meldung und Ton.
  */
 object AlarmNotifier {
@@ -319,6 +331,8 @@ object AlarmNotifier {
         synchronized(acked) { acked.addAll(current) }
     }
 
+    fun isAcknowledged(type: String): Boolean = synchronized(acked) { type in acked }
+
     @Volatile
     private var current: Set<String> = emptySet()
 
@@ -340,22 +354,22 @@ object AlarmNotifier {
             r in nowR && (r !in beforeR || (r == AlarmSound.T_HOUSEHOLD && newHousehold.isNotEmpty()))
         }
         val loudNew = fresh.filter { r -> AlarmSound.wanted(ctx, r, now) && synchronized(acked) { r !in acked } }
-        val pushTypes = g.prefs.pushTypes
-        val silentNew = fresh.filter { it in pushTypes && it !in loudNew }
+        val silentNew = fresh.filter { g.prefs.alarmLevel(it) >= 2 && it !in loudNew }
+        val plainNew = fresh.filter { g.prefs.alarmLevel(it) == 1 }
         when {
-            // Akustische Warnung: Vollbild mit Warnton
+            // „Mit Ton“: Vollbild mit Warnton
             loudNew.isNotEmpty() -> {
                 val (title, text) = describe(ctx, now, loudNew.first())
                 Notifications.showLoud(ctx, title, text)
             }
-            // Push-Benachrichtigung: Vollbild ohne Ton (z. B. Eingangsverzögerung)
+            // „Vollbild“ – oder „Mit Ton“ außerhalb der gewählten Modi und Zeiten: Vollbild ohne Ton
             silentNew.isNotEmpty() && !AlarmSound.playing.value -> {
                 val (title, text) = describe(ctx, now, silentNew.first())
                 Notifications.showSilent(ctx, title, text)
             }
-            // Abgewählt: nur eine normale Meldung, ohne Vollbild
-            fresh.isNotEmpty() && !AlarmSound.playing.value -> {
-                val (title, text) = describe(ctx, now, fresh.first())
+            // „Nachricht“: normale Meldung. „Aus“ meldet nichts.
+            plainNew.isNotEmpty() && !AlarmSound.playing.value -> {
+                val (title, text) = describe(ctx, now, plainNew.first())
                 Notifications.showPlain(ctx, title, text)
             }
         }

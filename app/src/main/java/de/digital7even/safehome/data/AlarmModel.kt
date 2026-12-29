@@ -17,6 +17,11 @@ data class Zone(
     val codeRequired: Boolean,
     val codeArmRequired: Boolean,
     val codeNumeric: Boolean,
+    /** Geht mit dem Haus mit (Modi „away“/„night“). null = Safe Home vor 1.30.0 */
+    val follow: List<String>? = null,
+    val ownPersons: Boolean = false,
+    val openSensors: List<String> = emptyList(),
+    val sensorIds: List<String> = emptyList(),
 )
 
 data class Person(val entityId: String, val name: String, val home: Boolean, val where: String, val picture: String?)
@@ -134,6 +139,10 @@ object AlarmParser {
                             codeRequired = z.optBoolean("code_required", false),
                             codeArmRequired = z.optBoolean("code_arm_required", false),
                             codeNumeric = z.optBoolean("code_numeric", true),
+                            follow = z.optJSONArray("follow")?.let { strList(it) },
+                            ownPersons = !z.isNull("people_home"),
+                            openSensors = strList(z.optJSONArray("open_sensors")).map(::name),
+                            sensorIds = strList(z.optJSONArray("sensors")),
                         )
                     )
                 }
@@ -223,7 +232,7 @@ object AlarmParser {
             events = events,
             mode = a.optString("mode").takeIf { it.isNotEmpty() && it != "null" },
             autoArmPending = a.optBoolean("auto_arm_pending", false),
-            monitored = (strList(a.optJSONArray("away_sensors")) + strList(a.optJSONArray("night_sensors"))).toSet().size,
+            monitored = (strList(a.optJSONArray("away_sensors")) + strList(a.optJSONArray("night_sensors")) + zones.flatMap { it.sensorIds }).toSet().size,
             sirenWindow = a.optJSONObject("siren_window")?.let { Triple(it.optBoolean("enabled"), it.optString("start", "00:00"), it.optString("end", "00:00")) },
             nextEvent = a.optJSONObject("next_event")?.optString("text")?.takeIf { it.isNotEmpty() && it != "null" },
             reports = reports,

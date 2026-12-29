@@ -2,6 +2,29 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.18.0 – Aufgeräumt: Startseite und Einstellungen
+
+Passend zu Safe Home 1.30.0. Deine bisherigen Einstellungen werden automatisch übernommen.
+
+### Neu
+- **Alarme auf diesem Handy:** Für jedes Ereignis wählst du mit einem Tipp **Aus**, **Nachricht**, **Vollbild** oder **Mit Ton**. Das ersetzt die beiden Listen *Push-Benachrichtigungen* und *Akustische Warnungen*.
+  - *Aus* ist neu: Die App zeigt für dieses Ereignis nichts mehr an. Bisher kam immer mindestens eine normale Benachrichtigung.
+  - Ganz oben steht, ob Alarme sicher ankommen – oder welche Freigabe noch fehlt.
+  - Modi, Uhrzeit, Teilbereiche, Stumm-Modus, Vibration und die Wahl des Warntons stehen unter **Feinheiten**.
+- **Safe Home einrichten in der App (nur Admins):** Die Einstellungsseite öffnet sich ohne das Menü von Home Assistant und direkt an der passenden Stelle – Haus, Teilbereiche, Meldungen, Personen oder Übersicht. Auf der Startseite führt ein Tipp auf den Namen eines Teilbereichs direkt zu seinen Einstellungen. Bei ungespeicherten Änderungen fragt die App vor dem Schließen nach.
+
+### Geändert
+- **Startseite:** Oben steht in einem Satz, was los ist (*„Haus: Zuhause“*), darunter der nächste geplante Schritt. Der Ring erscheint nur noch bei Countdown und Alarm.
+- **Reihenfolge:** Moduswahl, Panikalarm, Teilbereiche, Verlauf, Automatik und Sensoren, Letzte Alarme.
+- **Teilbereiche** haben einen Knopf, der den Zustand zeigt (*Scharf* / *Unscharf*) und ihn beim Tippen wechselt. Darunter steht, ob der Teilbereich mit dem Haus mitschaltet (ab Safe Home 1.30.0).
+- **Offene Sensoren in Teilbereichen** stehen jetzt mit bei den Sensoren – mit dem Namen des Teilbereichs.
+- **Verlauf** (bisher *Protokoll*) zeigt längere Einträge zweizeilig.
+- **Einstellungen:** drei Einträge – *Alarme auf diesem Handy*, *Standort und Gerät*, *Konto und Verbindung*.
+
+### Behoben
+- Push-Nachrichten zu einem Einbruch folgen jetzt der Einstellung des Ereignisses statt immer *Kritische Push-Benachrichtigungen* (ab Safe Home 1.30.0). Ein Alarm erscheint dadurch nicht mehr doppelt.
+- Hast du den Warnton ausgeschaltet, startet ihn eine weitere Nachricht zum selben Alarm nicht neu.
+
 ## 0.17.0 – „Nicht stören“ wurde ungewollt eingeschaltet
 
 ### Behoben
