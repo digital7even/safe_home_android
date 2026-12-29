@@ -28,7 +28,7 @@ Die native App zur Home-Assistant-Integration <a href="https://github.com/digita
 - **Neue Server-Adresse?** – unter *Einstellungen → Konto und Verbindung → Adresse ändern* eintragen. Die App meldet sich dort automatisch mit der bisherigen Anmeldung an und fragt nur nach den Login-Daten, wenn das nicht klappt.
 - **Alle Modi und Teilbereiche** – Zuhause, Unterwegs, Nacht, Teilbereiche wie Garage oder Gartenhaus, *Sirene stumm*, *Sofort scharf* während der Ausgangsverzögerung und Panikalarm (2 Sekunden halten).
 - **PIN-Abfrage** wie auf den Dashboard-Karten – mit Ziffernblock oder Text-Code, inklusive Sperre nach zu vielen Fehlversuchen.
-- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Verlauf (Haus und Teilbereiche). Bei Alarm wird die ganze App rot.
+- **Live-Zustand** – Status mit Countdown, Teilbereiche, Personen mit ihren Profilbildern, offene Sensoren, schwache Batterien, Haushalts-Meldungen und Verlauf (Wohnung und Teilbereiche). Bei Alarm wird die ganze App rot.
 - **Automatik** – Anwesenheits- und Nacht-Automatik sowie den **Urlaubsmodus** direkt in der App ein- und ausschalten.
 - **Was passiert als Nächstes?** – der nächste geplante Schritt, z. B. „22:30 → Nacht (Zeitplan)“.
 - **Letzte Alarme** – zu jedem Alarm ein Bericht: welcher Sensor zuerst, Sirene, Meldungen mit ✓ oder ✗ und wer entschärft hat.
@@ -53,7 +53,7 @@ Drei Widgets im Design der Alarmanlage. Jeder Knopf wirkt direkt im Widget – d
 
 Auf Wunsch hält die App eine eigene, stromsparende Verbindung zu deinem Home Assistant – ganz ohne Google-Dienste oder fremde Server.
 
-Für jedes Ereignis – Einbruch im Haus, Einbruch im Teilbereich, Jemand kommt heim, Wasser und Haushalt, Kritische Meldungen – wählst du eine von vier Stufen:
+Für jedes Ereignis – Einbruch in der Wohnung, Einbruch im Teilbereich, Jemand kommt heim, Wasser und Haushalt, Kritische Meldungen – wählst du eine von vier Stufen:
 
 | Stufe | Was passiert |
 |---|---|
@@ -76,7 +76,7 @@ Für jedes Ereignis – Einbruch im Haus, Einbruch im Teilbereich, Jemand kommt 
 ## Voraussetzungen
 
 - **Home Assistant**, aus dem Internet oder im eigenen WLAN erreichbar
-- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.30.0 (Teilbereiche, die mit dem Haus schalten, und Einstellungen direkt in der App)
+- die Integration **[Safe Home](https://github.com/digital7even/safe_home)** – empfohlen ab Version 1.30.0 (Teilbereiche, die mit der Wohnung schalten, und Einstellungen direkt in der App)
 - ein Benutzerkonto in Home Assistant mit Anmeldung per Benutzername und Passwort (Standard)
 - ein Android-Handy ab **Android 8**
 

@@ -209,8 +209,8 @@
     <string name="connected_to">Verbunden mit %1$s</string>
     <string name="signed_in_as">Angemeldet als %1$s</string>
     <string name="auto_sensors">Automatik und Sensoren</string>
-    <string name="house_state">Haus: %1$s</string>
-    <string name="zone_with_house">Schaltet mit dem Haus mit</string>
+    <string name="house_state">Wohnung: %1$s</string>
+    <string name="zone_with_house">Schaltet mit der Wohnung mit</string>
     <string name="zone_by_hand">Schaltest du selbst</string>
     <string name="zone_persons">Eigene Personen</string>
     <string name="set_alarms">Alarme auf diesem Handy</string>
@@ -227,7 +227,7 @@
     <string name="alarms_ready">Alles bereit, Alarme kommen an</string>
     <string name="alarms_missing">Damit Alarme sicher ankommen:</string>
     <string name="alarms_legend">Nachricht: normale Benachrichtigung. Vollbild: erscheint groß auf dem Sperrbildschirm, ohne Ton. Mit Ton: Vollbild mit Warnton, bis du ihn ausschaltest.</string>
-    <string name="ev_alarm">Einbruch im Haus</string>
+    <string name="ev_alarm">Einbruch in der Wohnung</string>
     <string name="ev_zone">Einbruch im Teilbereich</string>
     <string name="ev_pending">Jemand kommt heim (bitte entschärfen)</string>
     <string name="ev_household">Wasser und Haushalt</string>
@@ -242,7 +242,7 @@
     <string name="fine_text">Wann es laut wird, Stumm-Modus, Vibration und Warnton</string>
     <string name="fine_change">Ändern</string>
     <string name="fine_done">Fertig</string>
-    <string name="fine_modes">Warnton nur, wenn das Haus steht auf</string>
+    <string name="fine_modes">Warnton nur, wenn die Wohnung steht auf</string>
     <string name="fine_zones">Warnton bei diesen Teilbereichen</string>
     <string name="fine_zone_modes">Teilbereiche nur in diesen Modi</string>
     <string name="fine_zone_modes_text">Aus: Der Warnton kommt bei Teilbereichen immer.</string>
@@ -251,7 +251,7 @@
     <string name="fine_receive">Alarme auf diesem Handy empfangen</string>
     <string name="fine_receive_text">Hält eine Verbindung im Hintergrund. Aus: Es kommt nichts mehr an.</string>
     <string name="adm_overview">Übersicht</string>
-    <string name="adm_house">Haus</string>
+    <string name="adm_house">Wohnung</string>
     <string name="adm_messages">Meldungen</string>
     <string name="adm_people">Personen und PINs</string>
     <string name="saved">Gespeichert</string>

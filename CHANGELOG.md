@@ -2,6 +2,13 @@
 
 Alle Änderungen an der Android-App **Safe Home**. Die Integration für Home Assistant hat [eigene Versionshinweise](https://github.com/digital7even/safe_home/blob/main/CHANGELOG.de.md).
 
+## 0.19.0 – „Haus“ heißt jetzt „Wohnung“
+
+Passend zu Safe Home 1.31.0.
+
+### Geändert
+- Startseite und Einstellungen sprechen jetzt von der **Wohnung** statt vom Haus, z. B. *„Wohnung: Zuhause“* oder *„Einbruch in der Wohnung“*. Deine Einstellungen bleiben unverändert.
+
 ## 0.18.0 – Aufgeräumt: Startseite und Einstellungen
 
 Passend zu Safe Home 1.30.0. Deine bisherigen Einstellungen werden automatisch übernommen.
